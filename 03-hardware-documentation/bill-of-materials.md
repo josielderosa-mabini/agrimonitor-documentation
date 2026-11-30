@@ -266,35 +266,60 @@ using verified purchase and expense records.
 
 ## 11. Actual Project Expense Record
 
-Actual expenses must be recorded using purchase
-receipts, order records, supplier information,
-or confirmed group expense records.
+The following table presents the actual expenses
+incurred during the development, testing, assembly,
+and presentation of the AgriMonitor prototype.
 
 | Component or Material | Quantity Purchased | Actual Amount (PHP) | Purchase Status |
 |---|---|---:|---|
-| ESP32 Development Board | To verify | Pending | Pending verification |
-| HC-SR04 Ultrasonic Sensor | To verify | Pending | Pending verification |
-| YF-S201 Water Flow Sensor | To verify | Pending | Pending verification |
-| Logic Level Converter | To verify | Pending | Pending verification |
-| Breadboards | To verify | Pending | Pending verification |
-| Jumper Wires | To verify | Pending | Pending verification |
-| USB Cable | To verify | Pending | Pending verification |
-| USB Power Adapter | To verify | Pending | Pending verification |
-| Water Container | To verify | Pending | Pending verification |
-| PVC Transparent Hose | To verify | Pending | Pending verification |
-| Hose Fittings | To verify | Pending | Pending verification |
-| Analog Water Level Sensor | To verify | Pending | Pending verification |
-| Resistors | To verify | Pending | Pending verification |
-| Other Development Materials | To verify | Pending | Pending verification |
-| **Total Actual Expenses** | | **Pending** | |
+| ESP32 Development Board | 1 | 339.00 | Purchased |
+| HC-SR04 Ultrasonic Sensor | 1 | 170.00 | Purchased |
+| YF-S201 Water Flow Sensor | 1 | 170.00 | Purchased |
+| Logic Level Converter | 1 | 150.00 | Purchased |
+| Breadboard | 1 | 110.00 | Purchased |
+| Jumper Wires | 3 sets | 390.00 | Purchased |
+| USB Cable | 1 | 42.00 | Purchased |
+| USB Power Adapter | 1 | 150.00 | Purchased |
+| Water Container | 1 | 180.00 | Purchased |
+| PVC Transparent Hose | 6 meters | 245.00 | Purchased |
+| Hose Fittings | 3 | 100.00 | Purchased |
+| Analog Water Level Sensor | 1 | 78.00 | Purchased |
+| Resistors | 4 | 20.00 | Purchased |
+| Other Development Materials | 1 lot | 500.00 | Purchased |
+| **Total Actual Expenses** | | **2,644.00** | |
 
-The actual expense record must distinguish
-purchased materials from existing, borrowed,
-donated, or reused materials.
+The actual project expenses include materials
+used during initial development, sensor testing,
+hardware integration, prototype assembly,
+and system presentation.
 
-No actual expense amount is claimed until
-the corresponding purchase information has
-been verified.
+The analog water level sensor and resistors
+are included because they were purchased during
+the initial development and testing stages,
+even though they are not part of the current
+operating configuration.
+
+The total recorded project expenditure amounts
+to PHP 2,644.00.
+
+### 11.1 Budget Comparison
+
+| Budget Classification | Amount (PHP) |
+|---|---:|
+| Original Preliminary Budget | 950.00-2,200.00 |
+| Updated Estimated Budget | 2,330.00-2,830.00 |
+| Actual Project Expenses | 2,644.00 |
+| Remaining Amount from Updated Maximum Budget | 186.00 |
+
+The actual project expenditure falls within
+the updated estimated budget.
+
+The total project expenditure is PHP 186.00
+below the updated maximum estimated budget.
+
+The recorded expenses should be supported by
+available purchase receipts, order records,
+or confirmed group expense records.
 
 ## 12. Procurement and Budget Management
 
