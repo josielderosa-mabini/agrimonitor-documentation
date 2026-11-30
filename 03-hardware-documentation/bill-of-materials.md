@@ -54,7 +54,7 @@ hardware configuration and updated estimated costs.
 | 2 | HC-SR04 Ultrasonic Sensor | 1 | 100 |
 | 3 | YF-S201 Water Flow Sensor | 1 | 200 |
 | 4 | 4-Channel HV/LV Logic Level Converter | 1 | 150 |
-| 5 | Breadboards and Jumper Wires | 2 breadboards and 1 lot of wires | 200-400 |
+| 5 | Breadboards and Jumper Wires | 1 breadboards and 1 lot of wires | 200-400 |
 | 6 | USB Cable | 1 | 80 |
 | 7 | USB Power Adapter | 1 | 150 |
 | 8 | Water Container, PVC Hose, and Fittings | 1 set | 300-400 |
