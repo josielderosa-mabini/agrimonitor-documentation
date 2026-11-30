@@ -27,7 +27,7 @@ signal voltage compatibility, and embedded data processing.
 | HC-SR04 Ultrasonic Sensor | Water level measurement |
 | YF-S201 Water Flow Sensor | Water flow and volume measurement |
 | 4-Channel HV/LV Logic Level Converter | Signal voltage conversion |
-| Breadboards | Hardware connections and distribution |
+| Breadboard | Hardware connections and distribution |
 | Jumper Wires | Electrical connections |
 | USB Cable | Power delivery and firmware uploading |
 | USB Power Adapter | Independent prototype power supply |
