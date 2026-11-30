@@ -24,7 +24,7 @@ monitoring.
 | HC-SR04 Ultrasonic Sensor | 1 | Water level measurement |
 | YF-S201 Water Flow Sensor | 1 | Water flow and volume measurement |
 | 4-Channel HV/LV Logic Level Converter | 1 | Signal voltage conversion |
-| Breadboard | 2 | Hardware integration |
+| Breadboard | 1 | Hardware integration |
 | Jumper Wires | As required | Electrical connections |
 | USB Cable | 1 | Programming and power delivery |
 | USB Power Adapter | 1 | Independent prototype power supply |
@@ -278,28 +278,27 @@ for each sensor signal.
 The exact channel assignments must be
 confirmed from the assembled prototype.
 
-## 8. Breadboards
+
+## 8. Breadboard
 
 ### 8.1 Description
 
-Breadboards provide temporary electrical
-connections for hardware development,
-testing, and prototype integration.
+A breadboard provides temporary electrical connections
+for hardware development, testing, and prototype
+integration.
 
 ### 8.2 Specifications
 
 | Specification | Description |
 |---|---|
 | Component Type | Solderless breadboard |
-| Quantity | 2 |
+| Quantity | 1 |
 | Function | Temporary circuit connections |
 | Connection Method | Jumper wires and component pins |
 
-Two breadboards are used to provide sufficient
-space for component placement and wiring.
+One breadboard is used for hardware integration
+in the current AgriMonitor prototype.
 
-The exact breadboard dimensions and number
-of connection points must be verified.
 
 ## 9. Jumper Wires
 
