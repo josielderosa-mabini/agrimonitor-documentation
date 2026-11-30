@@ -27,7 +27,7 @@ The hardware implementation includes:
 - HC-SR04 ultrasonic water level sensor.
 - YF-S201 water flow sensor.
 - 4-channel HV/LV logic level converter.
-- Breadboards and jumper wires.
+- Breadboard and jumper wires.
 - USB cable and suitable power supply.
 - Water container, tubing, and appropriate fittings.
 
