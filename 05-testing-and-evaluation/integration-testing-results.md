@@ -512,9 +512,12 @@ flowchart TD
 
 | Test Condition | Observed Result |
 |---|---|
-| Water level reduced below threshold | Low-water condition detected |
-| Warning mechanism | Low-water popup appeared |
-| Monitoring interface | Warning information presented |
+| Configured Low-Water Threshold | Below 25% |
+| Recorded Water Level | 23.75% |
+| Water Level Condition | Low-water condition detected |
+| Warning Mechanism | Low-water popup appeared |
+| Monitoring Interface | Warning information successfully displayed |
+|
 
 ### 14.4 Integration Result
 
@@ -688,17 +691,28 @@ between the ESP32 and Firebase.
 
 ### 18.4 Integration Result
 
-Status: PASS for normal secure communication
+Status: PASS
 
 The recorded startup demonstrates
 successful normal operation using
 the configured secure communication
 mechanisms.
 
+The PASS classification applies only
+to normal authenticated and encrypted
+communication between the ESP32
+and Firebase.
+
+Comprehensive security verification
+remains incomplete.
+
 Negative certificate testing,
 unauthorized access testing,
 and formal penetration testing
 were not comprehensively documented.
+
+Overall security verification status:
+PARTIALLY VERIFIED.
 
 ---
 
@@ -730,21 +744,28 @@ conducted or documented.
 
 | Test ID | Integration Test | Recorded Result | Status |
 |---|---|---|---|
-| INT-01 | Sensors and ESP32 | Sensor measurements processed | PASS |
+| INT-01 | Sensors and ESP32 | Sensor measurements successfully processed | PASS |
 | INT-02 | ESP32 and Wi-Fi | Wireless connection established | PASS |
-| INT-03 | ESP32 and Firebase | Sensor data uploaded | PASS |
+| INT-03 | ESP32 and Firebase | Sensor data successfully uploaded | PASS |
 | INT-04 | Firebase and dashboard | Monitoring information displayed | PASS |
-| INT-05 | End-to-end water level monitoring | Changing water level displayed | PASS |
-| INT-06 | End-to-end water flow monitoring | Flow measurements displayed | PASS |
+| INT-05 | End-to-end water level monitoring | Water levels of 25.75% and 71.21% displayed | PASS |
+| INT-06 | End-to-end water flow monitoring | Flow measurements successfully displayed | PASS |
 | INT-07 | No-flow detection | Zero flow and NO FLOW status recorded | PASS |
-| INT-08 | Alert mechanism integration | Low-water popup appeared | PASS |
+| INT-08 | Alert mechanism integration | Low-water popup appeared at 23.75% | PASS |
 | INT-09 | Remote monitoring | Separate-network access demonstrated | PASS |
 | INT-10 | Disconnection and recovery | Dashboard status changed and monitoring resumed | PASS |
 | INT-11 | Independent power operation | Monitoring continued without laptop power | PASS |
 | INT-12 | Normal secure communication | NTP, TLS, and Firebase communication successful | PASS |
-| INT-13 | Monitoring history integration | Feature implemented; complete verification unavailable | PENDING |
-| INT-14 | Invalid sensor data handling | Complete end-to-end test record unavailable | PENDING |
-| INT-15 | Long-duration integrated operation | Formal reliability test unavailable | PENDING |
+| INT-13 | Monitoring history integration | Feature implemented; complete verification unavailable | NOT VERIFIED |
+| INT-14 | Invalid sensor data handling | Complete end-to-end test record unavailable | NOT VERIFIED |
+| INT-15 | Long-duration integrated operation | Formal reliability testing not documented | NOT VERIFIED |
+
+The test identifiers in this table
+organize the recorded integration
+observations.
+
+They do not represent additional
+independent testing experiments.
 
 ---
 
@@ -753,21 +774,28 @@ conducted or documented.
 | Status | Number of Test Cases |
 |---|---:|
 | Total Listed Integration Tests | 15 |
-| Recorded Functional Passes | 12 |
-| Recorded Final Failures | 0 |
-| Pending Complete Verification | 3 |
+| PASS | 12 |
+| NOT VERIFIED | 3 |
+| Recorded Final FAIL | 0 |
 
 The test cases were classified
 according to available development
 and implementation records.
 
 The results demonstrate functional
-integration of the major monitoring
-components.
+integration of the major IoT
+monitoring components.
+
+Unverified test cases do not
+necessarily indicate system failure.
+
+The absence of recorded final
+failures does not establish that
+the system is free from defects.
 
 These classifications do not
 represent a comprehensive system
-reliability rating.
+accuracy or reliability rating.
 
 Some observations overlap with
 hardware and software testing
@@ -829,26 +857,44 @@ have the following limitations:
 
 - Testing was conducted using a
   controlled small-scale prototype.
+
 - Comprehensive agricultural field
   testing was not conducted.
+
 - Formal end-to-end latency
   measurements were not established.
+
 - Packet-loss measurements were
   not formally recorded.
+
 - Long-duration system uptime
   was not formally measured.
+
 - Complete invalid sensor data
-  handling tests remain pending.
+  handling was not independently verified.
+
 - Monitoring history integration
   requires additional verification.
-- Comprehensive security testing
+
+- Comprehensive security verification
   remains incomplete.
+
+- Actual disconnection detection
+  and recovery durations were not
+  formally measured.
+
 - Network availability affects
   remote monitoring.
+
 - The system monitors one water
   source and one flow measurement point.
+
 - Automatic pump and valve control
   are outside the implemented scope.
+
+The recorded functional results
+must be interpreted within these
+testing limitations.
 
 ---
 
