@@ -190,20 +190,38 @@ modifying or removing it.
 |---|---|---|---|
 | distance | Number | cm | Distance between ultrasonic sensor and water surface |
 | flowRate | Number | L/min | Current detected water flow rate |
-| lastUpdated | Number | Milliseconds | Firebase server-generated update timestamp |
+| lastUpdated | Number | Milliseconds since Unix epoch | Firebase server-generated update timestamp |
 | status | String | None | Current detected flow condition |
-| totalWater | Number | L | Accumulated water volume during the operating session |
+| totalWater | Number | L | Estimated accumulated water volume during the operating session |
 | waterLevel | Number | % | Calculated water level percentage |
 
 The distance and waterLevel fields
 may be unavailable when the ultrasonic
 measurement is invalid.
 
+Invalid ultrasonic measurements are
+represented as null in the transmitted
+JSON payload.
+
 Firebase Realtime Database does not
 retain null values as ordinary
 stored fields.
 
+Consequently, these fields may be
+absent from the stored monitoring record.
+
+The waterLevel field represents the
+calibrated water height percentage
+rather than a direct measurement
+of the total container volume.
+
+The totalWater field represents
+estimated accumulated water volume
+during the current ESP32 operating
+session.
+
 ---
+
 
 ## 8. Recorded Database Sample
 
@@ -403,17 +421,34 @@ the authorized device UID.
 | /waterLevel | Authenticated users | Denied |
 | /sensorData | Authenticated users | Authorized device account only |
 
-The current configuration allows
-authenticated users to retrieve
+The configured client database rules
+allow authenticated users to retrieve
 monitoring information.
 
 Only the designated device account
 is authorized to modify the
-sensorData node.
+sensorData node through these rules.
 
 The current rules do not distinguish
 between different authenticated
 viewer roles.
+
+Successful authenticated device
+uploads were demonstrated during
+system testing.
+
+However, complete negative permission
+testing and unauthorized access
+verification were not independently
+documented.
+
+Overall access control verification
+status: PARTIALLY VERIFIED.
+
+The configured permissions must not
+be interpreted as independently
+verified protection against all
+unauthorized access attempts.
 
 ---
 
@@ -474,20 +509,41 @@ is deferred.
 | Firebase Data Upload | 5 seconds |
 | Dashboard Update | Based on available database changes |
 
-The firmware uses the following
-upload interval:
+The ESP32 processes sensor measurements
+approximately every second.
 
-```cpp
-const unsigned long firebaseInterval = 5000;
-```
-
-The five-second interval represents
-the intended database update frequency.
+The latest available measurements are
+scheduled for Firebase transmission
+approximately every five seconds.
 
 Actual database updates may be
-affected by network availability,
-authentication status, and
-communication delays.
+affected by:
+
+- Wireless network availability.
+- Internet connectivity.
+- Firebase authentication readiness.
+- Database operation status.
+- Communication delays.
+- Completion of previous upload requests.
+
+### 16.1 Update Frequency Verification
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Sensor measurement interval | Configured at 1 second | Configured |
+| Firebase upload interval | Configured at 5 seconds | Configured |
+| Successful database transmission | Sensor data uploads demonstrated | PASS |
+| Dashboard synchronization | Monitoring values successfully displayed | PASS |
+| Actual upload interval measurement | Formal timing measurements unavailable | NOT VERIFIED |
+| End-to-end transmission latency | Formal latency measurements unavailable | NOT VERIFIED |
+| Packet-loss measurement | Formal measurement records unavailable | NOT VERIFIED |
+
+The five-second interval represents
+the intended firmware upload schedule.
+
+It does not guarantee that every
+database update or dashboard refresh
+occurs exactly five seconds apart.
 
 ---
 
@@ -630,9 +686,37 @@ The monitoring application should
 distinguish unavailable measurements
 from valid zero-value readings.
 
+| Measurement Condition | Expected Representation |
+|---|---|
+| Valid distance measurement | Numerical distance in centimeters |
+| Valid water level measurement | Numerical percentage from 0% to 100% |
+| Valid empty water level | 0% |
+| Invalid ultrasonic measurement | Null in the transmitted payload |
+| Null database field | Field may be absent from the stored record |
+| No detected water flow | 0 L/min and NO FLOW status |
+
 A valid zero water level and an
 unavailable water level measurement
 represent different conditions.
+
+### 21.1 Verification Status
+
+| Evaluation | Status |
+|---|---|
+| Firmware invalid measurement handling | Implemented |
+| Normal sensor data transmission | PASS |
+| Invalid data transmission testing | NOT VERIFIED |
+| Dashboard handling of missing fields | NOT VERIFIED |
+| Complete end-to-end invalid data handling | NOT VERIFIED |
+
+The expected invalid data behavior
+is based on the documented firmware
+implementation.
+
+Complete independent testing of
+invalid measurement handling was
+not established in the available
+system testing records.
 
 ---
 
@@ -689,32 +773,74 @@ control rules, and secure configuration.
 
 ---
 
-## 24. Database Testing Requirements
+## 24. Database Testing and Verification Results
 
-| Test | Expected Result |
+| Test ID | Database Test | Recorded Result | Status |
+|---|---|---|---|
+| DB-01 | Device authentication | ESP32 successfully authenticated with Firebase | PASS |
+| DB-02 | Authorized database write | Successful sensorData uploads recorded | PASS |
+| DB-03 | Unauthorized database write | Write restrictions configured; negative testing unavailable | NOT VERIFIED |
+| DB-04 | Authenticated database read | Dashboard monitoring demonstrated; complete access testing unavailable | PARTIALLY VERIFIED |
+| DB-05 | Unauthenticated database read | Read restrictions configured; negative testing unavailable | NOT VERIFIED |
+| DB-06 | Sensor data structure | Expected fields observed in recorded database sample | PASS |
+| DB-07 | Database update interval | Five-second upload interval configured; actual timing not formally measured | NOT VERIFIED |
+| DB-08 | Timestamp verification | Server timestamp observed; repeated timestamp verification unavailable | PARTIALLY VERIFIED |
+| DB-09 | Invalid sensor data handling | Firmware handling implemented; complete testing unavailable | NOT VERIFIED |
+| DB-10 | Network interruption | Monitoring interruption and disconnected status observed | PASS |
+| DB-11 | Network recovery | Monitoring resumed after connectivity restoration | PASS |
+| DB-12 | Dashboard integration | Water level and flow readings successfully displayed | PASS |
+
+### 24.1 Database Testing Status Summary
+
+| Status | Number of Test Cases |
+|---|---:|
+| Total Listed Database Test Cases | 12 |
+| PASS | 6 |
+| PARTIALLY VERIFIED | 2 |
+| NOT VERIFIED | 4 |
+| Recorded Final FAIL | 0 |
+
+The recorded results demonstrate
+functional database communication
+between the ESP32, Firebase,
+and the AgriMonitor web application.
+
+The classifications are based on
+available development and system
+implementation records.
+
+The absence of recorded final
+failures does not establish that
+the database implementation is
+free from defects or vulnerabilities.
+
+These results must not be interpreted
+as an overall database reliability
+or security effectiveness percentage.
+
+### 24.2 Additional Database Verification
+
+| Evaluation | Status |
 |---|---|
-| Device Authentication | ESP32 establishes an authenticated session |
-| Authorized Database Write | Device account updates sensorData |
-| Unauthorized Database Write | Write request is rejected |
-| Authenticated Database Read | Authorized user retrieves monitoring data |
-| Unauthenticated Database Read | Read request is rejected |
-| Sensor Data Structure | Expected monitoring fields are available |
-| Database Update Interval | Latest readings are uploaded approximately every five seconds |
-| Timestamp Verification | Server timestamp updates after successful transmission |
-| Invalid Sensor Data | Unavailable readings are represented appropriately |
-| Network Interruption | New cloud uploads are deferred |
-| Network Recovery | Database updates resume when required conditions are restored |
-| Dashboard Integration | Available database changes appear in the application |
+| Remote monitoring through separate networks | PASS |
+| Normal secure Firebase communication | PASS |
+| Complete database access control verification | PARTIALLY VERIFIED |
+| Formal transmission latency measurement | NOT VERIFIED |
+| Formal packet-loss measurement | NOT VERIFIED |
+| Long-duration database reliability | NOT VERIFIED |
+| Database field validation rules | Not implemented |
+| Permanent historical database storage | Not implemented |
 
-The table describes the required
-verification procedures and
-expected outcomes.
+The observations in this section
+overlap with firmware, software,
+security, integration, and
+connectivity testing records.
 
-Actual testing results must be
-supported by verified records
-and supporting evidence.
+They must not be counted as
+additional independent experiments.
 
 ---
+
 
 ## 25. Database Troubleshooting
 
@@ -756,6 +882,8 @@ relationship with the web application.
 
 ## 27. Database Limitations
 
+## 27. Database Limitations
+
 The current database implementation
 has the following limitations:
 
@@ -764,16 +892,39 @@ has the following limitations:
 - Stores the latest monitoring record
   instead of a complete historical archive.
 - Does not include permanent offline storage.
+- Does not automatically recover every
+  missed measurement after network interruption.
 - Does not preserve accumulated water
-  volume across device restarts.
+  volume across ESP32 restarts.
 - Supports a single monitoring prototype.
 - Does not implement separate viewer roles.
 - Does not independently validate every
   sensor field through database rules.
+- Complete unauthorized database access
+  testing was not independently documented.
+- Actual database update intervals
+  were not formally measured.
+- Formal end-to-end latency and
+  packet-loss measurements were not established.
+- Complete invalid sensor data handling
+  was not independently verified.
+- Long-duration database reliability
+  was not formally evaluated.
+- Comprehensive security verification
+  remains incomplete.
 - Does not provide automatic irrigation
   actuator control.
 
+The current database implementation
+supports the monitoring requirements
+of the controlled AgriMonitor prototype.
+
+The available functional results
+must be interpreted within these
+implementation and testing limitations.
+
 ---
+
 
 ## 28. Future Database Enhancements
 
@@ -807,6 +958,15 @@ current database implementation.
 - [Database Security Rules](https://github.com/josielderosa-mabini/agrimonitor/blob/main/database/database.rules.json)
 - [AgriMonitor System Repository](https://github.com/josielderosa-mabini/agrimonitor)
 - [Live Web Application](https://josielderosa-mabini.github.io/agrimonitor/index.html)
+- [Communication and Connectivity](communication-and-connectivity.md)
+- [System Integration](system-integration.md)
+- [Security Implementation](security-implementation.md)
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
 
 ---
 
