@@ -523,15 +523,33 @@ do not represent the complete cost
 of commercial agricultural deployment.
 
 ---
-## 17. Reference
+## 17. References and Documentation Basis
 
 The preliminary Bill of Materials is based on
 the original AgriMonitor project proposal for
 Academic Year 2026-2027.
 
 The updated hardware list reflects the current
-prototype configuration.
+prototype configuration and documented hardware
+integration requirements.
 
-Updated estimated prices are illustrative
-planning values and are not supplier quotations
-or verified purchase records.
+The revised estimated prices represent planning
+values rather than official supplier quotations.
+
+The actual project expense record is based on
+the available purchase quantities and amounts
+reported during project development.
+
+Supporting receipts, order records, and confirmed
+group expense records should be retained for
+financial verification.
+
+The recorded purchased quantities do not
+necessarily represent the exact quantities
+installed in the final operating prototype.
+
+Detailed hardware configurations and functional
+testing results are documented separately in
+the Hardware Specifications and Hardware
+Testing Results documents.
+
