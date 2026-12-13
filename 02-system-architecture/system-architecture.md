@@ -67,7 +67,7 @@ flowchart TD
     subgraph L5["Application Layer"]
         N["AgriMonitor Web Application"]
         O["Monitoring Dashboard"]
-        P["Monitoring History"]
+        P["Recent Monitoring History"]
         Q["Web-Based Alerts"]
         R["System Information"]
         N --> O
@@ -78,7 +78,7 @@ flowchart TD
 
     subgraph L6["User Layer"]
         S["Desktop / Laptop / Smartphone"]
-        T["Farmers and Authorized Users"]
+        T["Intended Farmers and Authorized Users"]
         S --> T
     end
 
@@ -86,7 +86,7 @@ flowchart TD
     F -->|"Trigger Signal"| C
     D -->|"Pulse Signal"| E
     G --> H
-    J -->|"HTTPS"| L
+    J -->|"HTTPS/TLS"| L
     F -.->|"Device Authentication"| K
     L -->|"Latest Sensor Readings"| N
     N -.->|"User Authentication"| K
@@ -192,9 +192,31 @@ Its major functions include:
 
 - Water level monitoring.
 - Water flow monitoring.
+- Accumulated water volume display.
 - Recent monitoring history visualization.
-- Web-based warning and critical alerts.
+- Web-based monitoring alerts.
+- Device connection status monitoring.
 - System information display.
+
+The configured low water level warning
+threshold is below 25%.
+
+A low water level warning was successfully
+demonstrated at a recorded water level
+of 23.75%.
+
+The application retrieves the latest
+available monitoring information from
+Firebase Realtime Database.
+
+Recent monitoring history does not
+represent a permanent historical
+database archive.
+
+Complete history visualization,
+authentication workflows, and alert
+condition handling remain subject
+to additional functional verification.
 
 ### 4.6 User Layer
 
@@ -217,16 +239,41 @@ actions manually.
 | Component | Connection or Function |
 |---|---|
 | ESP32 | Main processing and communication device |
+| HC-SR04 VCC | 5V supply |
 | HC-SR04 TRIG | GPIO25 |
 | HC-SR04 ECHO | GPIO26 through voltage conversion |
+| YF-S201 Power | 5V supply |
 | YF-S201 Signal | GPIO27 through voltage conversion |
+| Logic Level Converter | 4-channel HV/LV signal voltage converter |
 | Logic Level Converter HV | 5V supply |
 | Logic Level Converter LV | 3.3V supply |
 | Ground | Common ground connection |
-| Power Supply | Suitable USB power adapter |
+| Breadboard | One breadboard for prototype connections |
+| Jumper Wires | Electrical connections between components |
+| Power Supply | 5V 2.4A USB power adapter |
+| Water Container | 5-liter prototype container |
+| Water Pathway | PVC transparent hose and compatible fittings |
 
-The pin assignments are based on the current
-AgriMonitor firmware configuration.
+The pin assignments are based on the
+current AgriMonitor firmware configuration.
+
+The USB power adapter allows the ESP32
+to operate independently of the
+development computer.
+
+Independent operation using the USB
+power adapter was successfully
+demonstrated during prototype testing.
+
+The adapter rating represents its
+labeled output capacity rather than
+measured system current consumption.
+
+The hardware architecture does not
+include automatic water pump or
+irrigation valve control.
+
+---
 
 ## 6. Software Architecture
 
@@ -245,8 +292,9 @@ AgriMonitor firmware configuration.
 
 ## 7. Database Architecture
 
-The current Firebase Realtime Database structure
-includes the following sensor data fields:
+The current Firebase Realtime Database
+monitoring structure includes the
+following sensor data fields:
 
 ```text
 sensorData
@@ -261,19 +309,44 @@ sensorData
 | Field | Description | Unit |
 |---|---|---|
 | distance | Distance from sensor to water surface | cm |
-| flowRate | Calculated water flow rate | L/min |
-| lastUpdated | Latest Firebase server timestamp | milliseconds |
+| flowRate | Current detected water flow rate | L/min |
+| lastUpdated | Firebase server-generated update timestamp | Milliseconds since Unix epoch |
 | status | Detected water flow status | Text |
-| totalWater | Accumulated water volume | L |
-| waterLevel | Calculated water level | % |
+| totalWater | Estimated accumulated water volume during the operating session | L |
+| waterLevel | Calculated water level based on calibrated water height | % |
 
-The sensorData path maintains the latest
-available readings rather than a permanent
-historical archive.
+The sensorData path maintains the
+latest available monitoring record
+rather than a permanent historical
+measurement archive.
 
-The accumulated water volume resets when
-the ESP32 restarts.
+Each successful upload replaces
+the previous monitoring record.
 
+Invalid ultrasonic measurements are
+represented as null in the
+transmitted payload.
+
+Firebase may remove fields assigned
+null values from the stored record.
+
+The calculated water level percentage
+represents the calibrated water
+height range rather than a direct
+measurement of total container volume.
+
+The accumulated water volume resets
+when the ESP32 restarts.
+
+Successful database transmission
+and dashboard synchronization were
+demonstrated during prototype testing.
+
+Complete invalid data handling
+and long-duration database reliability
+remain unverified.
+
+---
 ## 8. Communication Architecture
 
 | Communication Process | Method |
@@ -288,23 +361,46 @@ the ESP32 restarts.
 
 ## 9. Local Device Interface
 
-The ESP32 also provides a local HTTP web server
-on port 80.
+The ESP32 provides a local HTTP
+web server on port 80.
 
-The following endpoints are available:
+The following endpoints are implemented:
 
-| Endpoint | Function |
-|---|---|
-| / | Displays ESP32 online status |
-| /data | Returns current sensor readings in JSON format |
+| Endpoint | Function | Verification Status |
+|---|---|---|
+| / | Displays ESP32 online status | PASS |
+| /data | Returns current sensor readings in JSON format | NOT VERIFIED |
 
-The local interface is intended for development,
-testing, and troubleshooting within a trusted
+The root endpoint was successfully
+demonstrated during development.
+
+Complete independent verification
+of the current sensor data endpoint
+was not documented.
+
+The local interface is intended
+for development, testing, and
+troubleshooting within a trusted
 local network.
 
-The current local endpoints do not implement
-user authentication and should not be exposed
-directly to the public internet.
+The current local HTTP endpoints:
+
+- Do not implement user authentication.
+- Do not use HTTPS encryption.
+- Permit cross-origin requests.
+- May be accessed by devices that
+  can reach the ESP32.
+
+Although local HTTP communication
+does not inherently require internet
+access, the current firmware requires
+successful network time synchronization
+during normal startup.
+
+Direct public internet exposure
+and port forwarding are not recommended.
+
+---
 
 ## 10. System Update Configuration
 
@@ -314,14 +410,50 @@ directly to the public internet.
 | Firebase Upload Interval | 5 seconds |
 | Serial Communication | 115200 baud |
 | Local Web Server Port | 80 |
-| Cloud Communication | HTTPS |
+| Cloud Communication | HTTPS/TLS |
+| Wi-Fi Connection Timeout | 20 seconds |
+| Configuration Portal Timeout | 180 seconds |
+| NTP Synchronization Timeout | 60 seconds |
+| Dashboard Data Freshness Threshold | Approximately 20 seconds as documented |
 
-The configured upload interval applies when
-network connectivity, authentication, and
-sensor data availability requirements are met.
+The sensor measurement interval
+and Firebase upload interval
+represent separate firmware operations.
 
-Actual dashboard update timing may vary
-depending on communication conditions.
+Firebase transmission attempts
+are scheduled approximately every
+five seconds when the required
+network, authentication, sensor data,
+and database operation conditions
+are satisfied.
+
+Actual dashboard update timing may
+vary depending on communication
+conditions.
+
+### 10.1 Update Configuration Verification
+
+| Evaluation | Status |
+|---|---|
+| Successful Firebase data transmission | PASS |
+| Dashboard synchronization | PASS |
+| Remote monitoring through separate networks | PASS |
+| Network interruption detection | PASS |
+| Network recovery | PASS |
+| Actual upload interval measurement | NOT VERIFIED |
+| Actual disconnection detection duration | NOT VERIFIED |
+| Formal end-to-end latency | NOT VERIFIED |
+| Packet-loss measurement | NOT VERIFIED |
+| Long-duration monitoring reliability | NOT VERIFIED |
+
+The configured intervals describe
+the intended system scheduling.
+
+They do not represent independently
+measured communication performance
+or guarantee exact update timing.
+
+---
 
 ## 11. Overall System Operation
 
@@ -365,37 +497,145 @@ depending on communication conditions.
 
 ## 12. Security Architecture
 
-The system incorporates the following security
-mechanisms:
+The system incorporates the following
+security mechanisms:
 
 - Firebase Authentication.
-- Firebase database security rules.
+- Firebase Realtime Database security rules.
+- Authenticated sensor data access.
 - Restricted sensor data write permissions.
-- HTTPS cloud communication.
+- HTTPS/TLS cloud communication.
 - TLS certificate verification.
 - Network time synchronization.
-- Removal of private credentials from public
-  firmware source code.
+- Sanitized firmware credentials in
+  the public system repository.
 
-The local HTTP interface is intended for
-trusted local network access only.
+### 12.1 Database Access Architecture
 
-Additional security review is required before
-production or large-scale deployment.
+| Database Location | Read Permission | Write Permission |
+|---|---|---|
+| Root | Denied by default | Denied by default |
+| /waterLevel | Authenticated users | Denied |
+| /sensorData | Authenticated users | Authorized device account only |
+
+The configured rules restrict sensor
+data modification to the designated
+device account.
+
+However, the current implementation
+does not distinguish between separate
+authenticated viewer roles.
+
+### 12.2 Security Verification
+
+| Security Mechanism | Verification Status |
+|---|---|
+| Successful device authentication | PASS |
+| Authorized sensor data upload | PASS |
+| Normal network time synchronization | PASS |
+| Normal secure Firebase communication | PASS |
+| Complete database access control | PARTIALLY VERIFIED |
+| Complete TLS certificate verification testing | PARTIALLY VERIFIED |
+| Repository security review | PARTIALLY VERIFIED |
+| Unauthorized database access testing | NOT VERIFIED |
+| Negative TLS certificate testing | NOT VERIFIED |
+| Comprehensive penetration testing | NOT VERIFIED |
+
+### 12.3 Security Limitations
+
+The local HTTP interface does not
+implement authentication or
+HTTPS encryption.
+
+It is intended for trusted
+local network access only.
+
+The current database rules do not
+implement comprehensive sensor field
+validation or separate viewer roles.
+
+The Firebase API key configuration
+requires continued security review.
+
+Overall security verification remains
+PARTIALLY VERIFIED.
+
+Additional security testing and
+configuration review are required
+before production or large-scale
+deployment.
+
+---
 
 ## 13. Architecture Boundaries
+
+### 13.1 Features Outside the Current Architecture
 
 The current architecture does not include:
 
 - Automatic water pump control.
-- Automatic valve control.
+- Automatic irrigation valve control.
 - Automated irrigation scheduling.
 - Multiple irrigation monitoring locations.
 - Permanent historical sensor data storage.
+- Permanent offline measurement buffering.
+- Automatic retransmission of every
+  missed measurement.
+- Persistent accumulated water volume
+  across device restarts.
+- Cellular communication.
+- LoRa communication.
 - Advanced predictive analytics.
+- Separate authenticated viewer roles.
+
+### 13.2 Implementation and Testing Limitations
+
+The current architecture is subject
+to the following limitations:
+
+- Continuous operation requires
+  stable electrical power.
+
+- Cloud-based monitoring requires
+  internet connectivity.
+
+- Normal firmware startup requires
+  successful network time synchronization.
+
+- Sensor measurement performance
+  depends on calibration and installation.
+
+- Independent water level percentage
+  accuracy was not established.
+
+- Independent flow rate accuracy
+  was not established.
+
+- Actual transmission intervals,
+  latency, and packet loss were
+  not formally measured.
+
+- Complete invalid sensor data
+  handling remains unverified.
+
+- Long-duration system reliability
+  was not formally evaluated.
+
+- Comprehensive security verification
+  remains incomplete.
+
+- Actual agricultural field deployment
+  remains unverified.
 
 The architecture focuses on monitoring,
-data transmission, visualization, and alerts.
+data transmission, visualization,
+and web-based alerts.
+
+The current prototype supports manual
+irrigation decisions rather than
+automatic irrigation control.
+
+---
 
 ## 14. Related Resources
 
@@ -406,6 +646,28 @@ https://github.com/josielderosa-mabini/agrimonitor
 Deployed Web Application:
 
 https://josielderosa-mabini.github.io/agrimonitor/index.html
+
+### Related Documentation
+
+- [Data Flow Diagram](data-flow-diagram.md)
+- [Hardware Wiring Diagram](hardware-wiring-diagram.md)
+- [System Process Flowchart](system-process-flowchart.md)
+- [Hardware Specifications](../03-hardware-documentation/hardware-specifications.md)
+- [Bill of Materials](../03-hardware-documentation/bill-of-materials.md)
+- [Sensor Documentation](../03-hardware-documentation/sensor-documentation.md)
+- [Sensor Calibration](../03-hardware-documentation/sensor-calibration.md)
+- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
+- [Web Application Implementation](../04-technical-implementation/web-application-implementation.md)
+- [Database Implementation](../04-technical-implementation/database-implementation.md)
+- [Communication and Connectivity](../04-technical-implementation/communication-and-connectivity.md)
+- [System Integration](../04-technical-implementation/system-integration.md)
+- [Security Implementation](../04-technical-implementation/security-implementation.md)
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
 
 ## 15. Conclusion
 
@@ -420,7 +682,51 @@ and flow monitoring for small-scale farms.
 
 ## 16. Reference
 
-The architecture is based on the original
-AgriMonitor project proposal for Academic
-Year 2026-2027 and the current prototype
-hardware and software implementation.
+The AgriMonitor system architecture
+is based on the following project
+resources:
+
+- Original AgriMonitor project proposal
+  for Academic Year 2026-2027.
+
+- Current ESP32 firmware implementation.
+
+- Documented hardware configuration.
+
+- Sensor calibration records.
+
+- Firebase database configuration
+  and security rules.
+
+- Web application implementation
+  documentation.
+
+- Actual system implementation records.
+
+- Hardware and software testing results.
+
+- Sensor accuracy testing records.
+
+- Integration testing results.
+
+- Connectivity and reliability
+  testing records.
+
+The architecture diagram represents
+the logical relationships between
+the hardware, embedded software,
+communication network, cloud services,
+web application, and intended users.
+
+It does not represent an exact
+physical wiring layout or every
+internal software operation.
+
+The available functional testing
+results support the demonstrated
+prototype architecture within its
+documented scope and limitations.
+
+Additional verification remains
+necessary before production or
+actual agricultural field deployment.
