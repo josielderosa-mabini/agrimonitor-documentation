@@ -268,11 +268,42 @@ a common ground reference.
 
 During development, the ESP32 was
 connected to a laptop for programming,
-serial monitoring, and calibration.
+serial monitoring, and sensor calibration.
 
-The current prototype uses a USB
+The final prototype uses a USB
 power adapter for independent
 device operation.
+
+| Configuration | Description |
+|---|---|
+| Power Source | USB power adapter |
+| Rated Output Voltage | 5V |
+| Rated Output Current | 2.4A |
+| Power Connection | ESP32 USB port |
+| Operating Configuration | Independent of laptop connection |
+
+The voltage and current ratings
+are based on the power adapter
+label.
+
+The actual electrical current
+consumption of the integrated
+prototype was not formally measured.
+
+Independent power operation
+was successfully demonstrated
+while the development laptop
+was turned off.
+
+The ESP32 continued transmitting
+monitoring information to Firebase,
+allowing remote dashboard access.
+
+Verification Status: PASS
+
+Long-duration power stability
+and electrical consumption
+remain unverified.
 
 ---
 
@@ -319,27 +350,93 @@ to support continuous monitoring.
 
 ## 9. Sensor Calibration Integration
 
-The firmware uses the following
-calibration parameters:
+### 9.1 Configured Calibration Parameters
 
 | Sensor | Parameter | Value |
 |---|---|---:|
 | HC-SR04 | Empty Reference Distance | 22.16 cm |
 | HC-SR04 | Full Reference Distance | 5.90 cm |
-| YF-S201 | Calibration Factor | 7.7167 |
+| HC-SR04 | Calibrated Distance Span | 16.26 cm |
+| YF-S201 | Calibration Factor | 7.7167 Hz per (L/min) |
 | YF-S201 | Pulses per Liter | 463.0 |
 
 The ultrasonic reference distances
-are used to calculate the water
-level percentage.
+are used to calculate the relative
+water level percentage.
 
 The water flow calibration parameters
 are based on three recorded
 one-liter calibration trials.
 
-These parameters are incorporated
-into the firmware data processing
-functions.
+### 9.2 Water Flow Calibration Results
+
+| Trial | Reference Volume | Recorded Pulses | Calibration Factor |
+|---|---:|---:|---:|
+| 1 | 1.000 L | 454 | 7.5667 |
+| 2 | 1.000 L | 470 | 7.8333 |
+| 3 | 1.000 L | 465 | 7.7500 |
+| Average | 1.000 L | 463 | 7.7167 |
+
+Average pulses per liter:
+
+```text
+PPL = (454 + 470 + 465) / 3
+
+PPL = 463 pulses/L
+```
+
+Calibration factor:
+
+```text
+K = 463 / 60
+
+K = 7.7167
+```
+
+The calculated parameters
+are incorporated into the
+firmware processing functions.
+
+### 9.3 Recorded Measurement Evaluation
+
+| Evaluation | Recorded Result |
+|---|---|
+| Ultrasonic Distance Comparison | Six reference measurement trials |
+| Mean Distance Measurement Agreement | 95.26% |
+| Within-Calibrated-Range Agreement | 97.40% across five trials |
+| Flow Sensor Calibration | Three one-liter trials |
+| Independent Volume Comparison | Five reference volume trials |
+| Total Reference Volume | 3.000 L |
+| Total Measured Volume | 2.724 L |
+| Mean Volume Measurement Agreement | 90.86% |
+| Volume Mean Absolute Percentage Error | 9.14% |
+| Aggregate Volume Error | 9.20% |
+
+### 9.4 Calibration Interpretation
+
+The recorded results demonstrate
+the integration of configured
+sensor calibration parameters
+into the ESP32 firmware.
+
+The ultrasonic distance comparison
+does not independently establish
+water level percentage accuracy.
+
+The accumulated water volume
+comparison does not independently
+establish flow rate accuracy
+in liters per minute.
+
+The reported measurement
+agreement values must not
+be combined into a single
+overall system accuracy rating.
+
+Detailed measurements are
+documented in the Sensor
+Calibration and Sensor Accuracy
+Testing documents.
 
 ---
 
@@ -347,47 +444,130 @@ functions.
 
 ### 10.1 Water Level Calculation
 
-Water Level (%) =
+The ESP32 calculates the relative
+water level using the configured
+ultrasonic reference distances.
 
-((Empty Distance - Measured Distance) /
-(Empty Distance - Full Distance)) x 100
+```text
+WL = ((DE - d) / (DE - DF)) x 100
+```
 
-The calculated water level is
-restricted to a range of 0% to 100%.
+Where:
+
+- WL = Water level percentage.
+- DE = Empty reference distance.
+- DF = Full reference distance.
+- d = Measured ultrasonic distance.
+
+Using the configured values:
+
+```text
+WL = ((22.16 - d) / (22.16 - 5.90)) x 100
+
+WL = ((22.16 - d) / 16.26) x 100
+```
+
+Valid calculated values are
+restricted to the range
+of 0% to 100%.
 
 Invalid ultrasonic measurements
 are represented as unavailable.
 
+The calculated percentage
+represents relative water height
+within the calibrated range.
+
+It does not necessarily represent
+the percentage of total
+container water volume.
+
 ### 10.2 Water Flow Calculation
 
-Pulse Frequency (Hz) =
+Pulse frequency is calculated
+using the detected pulse count
+and elapsed measurement time.
 
-Pulse Count / Elapsed Time in Seconds
+```text
+f = P / t
+```
 
-Flow Rate (L/min) =
+Where:
 
-Pulse Frequency / 7.7167
+- f = Pulse frequency in Hz.
+- P = Detected pulse count.
+- t = Elapsed measurement time in seconds.
+
+The flow rate is calculated
+using the configured calibration
+factor.
+
+```text
+Q = f / 7.7167
+```
+
+Where:
+
+- Q = Water flow rate in L/min.
+- f = Pulse frequency in Hz.
 
 ### 10.3 Accumulated Water Volume
 
-Total Water Volume (L) =
+The estimated accumulated water
+volume is calculated using
+the configured pulses-per-liter
+parameter.
 
-Accumulated Pulse Count / 463.0
+```text
+V = PT / 463.0
+```
+
+Where:
+
+- V = Estimated accumulated water volume in liters.
+- PT = Total accumulated pulse count.
 
 The accumulated water volume
-represents the estimated volume
-during the current operating session.
+represents the estimated water
+volume during the current
+ESP32 operating session.
+
+The accumulated volume resets
+when the ESP32 restarts.
 
 ### 10.4 Flow Status
 
 | Detected Condition | Status |
 |---|---|
-| Positive water flow rate | FLOWING |
+| Positive detected water flow | FLOWING |
 | Zero detected water flow | NO FLOW |
 
-The flow status indicates detected
-water movement rather than the
-specific cause of a flow condition.
+The flow status indicates
+detected water movement rather
+than the specific cause of
+a flow condition.
+
+A no-flow condition does not
+automatically indicate equipment
+failure.
+
+### 10.5 Processing Verification
+
+| Evaluation | Status |
+|---|---|
+| Ultrasonic Distance Processing | PASS |
+| Water Level Calculation | PASS |
+| Flow Pulse Processing | PASS |
+| Flow Rate Calculation | PASS |
+| Accumulated Volume Calculation | PASS |
+| No-Flow Detection | PASS |
+| Independent Water Level Percentage Accuracy | NOT VERIFIED |
+| Independent Flow Rate Accuracy | NOT VERIFIED |
+| Complete Invalid Measurement Handling | NOT VERIFIED |
+
+Functional processing verification
+does not establish certified
+measurement accuracy.
 
 ---
 
@@ -452,38 +632,122 @@ and the web application.
 
 ### 12.3 Database Access Control
 
-The current database rules restrict
-sensorData writing to the authorized
-device account.
+The Firebase Realtime Database
+uses authentication-based access
+control rules.
 
-Authenticated users are permitted
-to retrieve monitoring information
-according to the configured rules.
+| Database Location | Read Access | Write Access |
+|---|---|---|
+| Root Database | Denied by default | Denied by default |
+| /sensorData | Authenticated users | Designated device account only |
+| /waterLevel | Authenticated users | Denied |
+
+The /sensorData node represents
+the primary monitoring record
+used by the current firmware.
+
+The separate /waterLevel node
+exists in the database but
+is not updated by the current
+firmware implementation.
+
+Sensor data writing is restricted
+to the designated device
+authentication UID.
+
+Private device credentials and
+the actual restricted UID are
+excluded from public technical
+documentation.
+
+Normal authenticated communication
+and successful sensor data
+uploads were demonstrated.
+
+Complete unauthorized read
+and write testing remains
+unverified.
+
+Overall Database Access Control
+Verification: PARTIALLY VERIFIED
 
 ---
 
 ## 13. Integrated Data Structure
 
+### 13.1 Monitoring Data Dictionary
+
 The ESP32 and web application
-communicate through the following
-monitoring data fields:
-
-| Field | Data Source | Application Purpose |
-|---|---|---|
-| distance | HC-SR04 and ESP32 | Distance measurement information |
-| waterLevel | ESP32 calculation | Water level monitoring |
-| flowRate | YF-S201 and ESP32 | Water flow monitoring |
-| totalWater | ESP32 pulse accumulation | Estimated water volume |
-| status | ESP32 flow evaluation | Current flow condition |
-| lastUpdated | Firebase server | Latest update information |
-
-The primary database node stores
-the latest available monitoring
+exchange monitoring information
+through the /sensorData database
 record.
 
-The database does not maintain
-a permanent individual record
-of every measurement.
+| Field | Data Type | Data Source | Description | Unit |
+|---|---|---|---|---|
+| distance | Number | HC-SR04 and ESP32 | Ultrasonic distance | cm |
+| waterLevel | Number | ESP32 calculation | Relative water height | % |
+| flowRate | Number | YF-S201 and ESP32 | Calculated water flow rate | L/min |
+| totalWater | Number | ESP32 pulse accumulation | Estimated session water volume | L |
+| status | String | ESP32 flow evaluation | FLOWING or NO FLOW | Text |
+| lastUpdated | Number | Firebase server | Database update timestamp | Milliseconds since Unix epoch |
+
+### 13.2 Data Storage Behavior
+
+Each successful firmware upload
+replaces the previous monitoring
+record under /sensorData.
+
+The database maintains the
+latest available monitoring
+information rather than a
+permanent archive of every
+sensor measurement.
+
+The current implementation
+does not provide permanent
+offline data buffering or
+automatic recovery of missed
+historical measurements.
+
+### 13.3 Invalid Measurement Handling
+
+Invalid ultrasonic measurements
+may produce null distance
+and water level values.
+
+Firebase Realtime Database
+may remove fields assigned
+null values.
+
+Missing or unavailable values
+must not be interpreted as
+valid zero measurements.
+
+Complete end-to-end invalid
+measurement handling remains
+unverified.
+
+### 13.4 Monitoring Data Freshness
+
+The lastUpdated field represents
+the Firebase server-generated
+database update timestamp.
+
+It does not independently
+represent the original sensor
+measurement time.
+
+During communication interruptions,
+the database may retain the
+last successfully uploaded
+monitoring record.
+
+Previously uploaded information
+may no longer represent the
+current physical condition.
+
+The accumulated water volume
+resets when the ESP32 restarts.
 
 ---
 
@@ -527,56 +791,141 @@ on the deployed application version.
 
 ## 15. Alert Mechanism Integration
 
-The alert mechanism uses the
-available monitoring information
-to identify predefined conditions.
+### 15.1 Monitoring Conditions
+
+The alert mechanism uses available
+monitoring information to identify
+predefined conditions.
 
 | Monitoring Condition | Intended Application Response |
 |---|---|
 | Water level below 25% | Display low water level warning |
+| Water level equal to or above 25% | Low water warning condition not met |
 | Zero detected water flow | Display no-flow warning or status |
-| Valid readings within normal conditions | Present normal monitoring information |
+| Positive detected water flow | Indicate detected water movement |
 | Invalid or unavailable measurement | Indicate unavailable monitoring information |
+| Outdated monitoring information | Indicate disconnected or outdated condition |
+
+### 15.2 Recorded Alert Verification
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Low Water Level Warning | Warning displayed at 23.75% | PASS |
+| No-Flow Detection | 0.00 L/min and NO FLOW status | PASS |
+| Device Disconnection Detection | Dashboard status changed | PASS |
+| Device Reconnection | Monitoring operation resumed | PASS |
+| Complete No-Flow Alert Presentation | Dedicated testing unavailable | NOT VERIFIED |
+| Exact 25% Threshold Boundary | Dedicated testing unavailable | NOT VERIFIED |
+| Simultaneous Alert Conditions | Dedicated testing unavailable | NOT VERIFIED |
+| Invalid Measurement Alert Handling | Complete verification unavailable | NOT VERIFIED |
+| Alert Response Time | Formal timing measurements unavailable | NOT VERIFIED |
+
+### 15.3 Alert Interpretation
+
+The recorded low water warning
+demonstrates functional integration
+between sensor measurements,
+Firebase communication, and
+web-based alert presentation.
+
+Successful no-flow detection
+does not independently establish
+complete no-flow alert behavior.
+
+A no-flow condition does not
+necessarily indicate system
+failure because water flow
+may be intentionally stopped.
+
+Overall Alert Mechanism
+Verification: PARTIALLY VERIFIED
+
+### 15.4 Operational Boundaries
 
 The alert mechanism supports
 user awareness and manual
 irrigation decision-making.
 
-A no-flow condition does not
-necessarily indicate a system
-failure because water flow
-may be intentionally stopped.
-
 The current prototype does not
-automatically activate or deactivate
-a water pump or irrigation valve.
+automatically activate or
+deactivate a water pump
+or irrigation valve.
+
+SMS alerts, email alerts,
+and guaranteed background
+push notifications are not
+implemented.
+
+Users remain responsible for
+appropriate manual corrective
+actions.
 
 ---
 
 ## 16. System Update Intervals
 
-| System Operation | Configured Interval |
+### 16.1 Configured Timing Parameters
+
+| System Operation | Configured Behavior |
 |---|---|
-| Sensor Data Acquisition | 1 second |
-| Firebase Data Transmission | 5 seconds |
+| Sensor Data Acquisition | 1-second configured interval |
+| Sensor Data Processing | 1-second configured interval |
+| Firebase Data Transmission | 5-second configured interval |
 | Dashboard Update | Based on available database changes |
 | Alert Evaluation | Based on received monitoring information |
+| Stale-Data Detection | Approximately 20 seconds as documented |
+| Wi-Fi Connection Timeout | 20 seconds |
+| WiFiManager Portal Timeout | 180 seconds |
+| Network Time Synchronization Timeout | 60 seconds |
 
 The ESP32 processes sensor
 measurements approximately
 every second.
 
-The firmware attempts to upload
-the latest available readings
-approximately every five seconds.
+Firebase upload attempts are
+scheduled approximately every
+five seconds when the required
+network, authentication, reading
+availability, and database
+operation conditions are satisfied.
 
-The web application receives
-available database updates.
+The configured intervals do
+not guarantee exact transmission
+or dashboard update intervals.
 
-Actual end-to-end communication
-delays may vary depending on
-network conditions and service
+### 16.2 Timing Verification
+
+| Evaluation | Status |
+|---|---|
+| Functional Sensor Processing | PASS |
+| Functional Firebase Upload | PASS |
+| Dashboard Data Synchronization | PASS |
+| Device Disconnection Detection | PASS |
+| Device Reconnection | PASS |
+| Exact Sensor Processing Interval | NOT VERIFIED |
+| Exact Firebase Upload Interval | NOT VERIFIED |
+| Exact Stale-Data Detection Duration | NOT VERIFIED |
+| End-to-End Communication Latency | NOT VERIFIED |
+| Exact Network Recovery Duration | NOT VERIFIED |
+| Alert Response Time | NOT VERIFIED |
+
+### 16.3 Timing Limitations
+
+Actual communication performance
+depends on network conditions,
+authentication availability,
+database operations, browser
+connectivity, and cloud service
 availability.
+
+The documented timing parameters
+represent configured operating
+behavior rather than independently
+measured performance results.
+
+Formal latency, upload interval,
+packet-loss, and recovery duration
+measurements were not established.
 
 ---
 
@@ -686,28 +1035,79 @@ for every sensor measurement.
 
 ## 19. Local Monitoring Integration
 
-The ESP32 includes a local HTTP
-server for technical verification
-and troubleshooting.
+### 19.1 Local HTTP Server Configuration
+
+The ESP32 firmware includes
+a local HTTP server for
+technical verification and
+troubleshooting.
+
+| Configuration | Description |
+|---|---|
+| Communication Protocol | HTTP |
+| Server Port | 80 |
+| Access Requirement | Local network reachability |
+| Authentication | Not implemented |
+| HTTPS Encryption | Not implemented |
+
+### 19.2 Available Endpoints
 
 | Endpoint | Purpose |
 |---|---|
 | / | Device availability verification |
 | /data | Current sensor information in JSON format |
 
-The local server operates on port 80.
+The local root endpoint
+provides the following response:
 
-Local access requires network
-reachability between the ESP32
-and the viewing device.
+```text
+AgriMonitor ESP32 is Online!
+```
+
+The /data endpoint is configured
+to provide available sensor
+information in JSON format.
+
+### 19.3 Recorded Verification
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Local HTTP Root Endpoint | Successfully accessed during development | PASS |
+| Local JSON Data Endpoint | Configured in firmware; dedicated verification unavailable | NOT VERIFIED |
+| Complete Final-Version Local Server Testing | Complete testing records unavailable | NOT VERIFIED |
+
+The local root endpoint was
+successfully accessed during
+earlier development testing.
+
+The previously recorded local
+IP address was 192.168.1.25.
+
+This address is an example
+from the development environment
+and may change when the
+ESP32 connects to another
+network.
+
+### 19.4 Local Monitoring Boundaries
 
 The local monitoring interface
 is separate from the hosted
 AgriMonitor web application.
 
-The local endpoints do not include
-Firebase Authentication and must
-not be directly exposed to the
+Local endpoints do not implement
+Firebase Authentication or
+HTTPS encryption.
+
+The /data endpoint also
+permits cross-origin requests
+through its configured CORS
+response header.
+
+Local endpoints must be
+restricted to trusted local
+networks and must not be
+directly exposed to the
 public internet.
 
 ---
@@ -814,104 +1214,351 @@ evidence are maintained separately.
 
 ---
 
-## 22. Integration Testing Requirements
+## 22. Integration Testing and Verification
 
-| Test ID | Integration Test | Expected Result |
-|---|---|---|
-| INT-01 | Ultrasonic sensor to ESP32 | Valid distance readings are processed |
-| INT-02 | Flow sensor to ESP32 | Flow pulses are detected and processed |
-| INT-03 | Sensor calibration integration | Configured calibration values are applied |
-| INT-04 | ESP32 to Wi-Fi network | Wireless connection is established |
-| INT-05 | ESP32 to Firebase Authentication | Authorized device session is established |
-| INT-06 | ESP32 to Firebase Database | Latest sensorData record is updated |
-| INT-07 | Firebase to web application | Available monitoring information is retrieved |
-| INT-08 | Water level to dashboard | Water level percentage is displayed |
-| INT-09 | Flow rate to dashboard | Current flow rate is displayed |
-| INT-10 | Monitoring data to alerts | Applicable warning condition is displayed |
-| INT-11 | Monitoring data to history | Recent readings are presented |
-| INT-12 | USB adapter to ESP32 | Device operates without continuous laptop connection |
-| INT-13 | Mobile browser integration | Monitoring interface remains accessible |
-| INT-14 | Network interruption and recovery | Uploads resume when required conditions are restored |
-| INT-15 | Unauthorized database access | Unauthorized operations are rejected |
+### 22.1 Recorded Integration Results
 
-The table defines the integration
-verification requirements.
+| Test ID | Integration Test | Recorded Result | Status |
+|---|---|---|---|
+| INT-01 | Ultrasonic sensor to ESP32 | Distance readings successfully processed | PASS |
+| INT-02 | Flow sensor to ESP32 | Flow pulses successfully detected and processed | PASS |
+| INT-03 | Sensor calibration integration | Configured calibration parameters applied | PASS |
+| INT-04 | ESP32 to Wi-Fi network | Wireless connection established | PASS |
+| INT-05 | ESP32 to Firebase Authentication | Authorized device communication demonstrated | PASS |
+| INT-06 | ESP32 to Firebase Database | Latest monitoring record successfully updated | PASS |
+| INT-07 | Firebase to web application | Dashboard received monitoring information | PASS |
+| INT-08 | Water level to dashboard | Water level readings of 25.75% and 71.21% observed | PASS |
+| INT-09 | Flow rate to dashboard | Positive and zero flow readings displayed | PASS |
+| INT-10 | Monitoring data to alerts | Low water warning demonstrated at 23.75%; other alert conditions require testing | PARTIALLY VERIFIED |
+| INT-11 | Monitoring data to history | Complete history behavior not independently verified | NOT VERIFIED |
+| INT-12 | USB adapter to ESP32 | Monitoring continued with laptop turned off | PASS |
+| INT-13 | Mobile browser integration | Remote mobile monitoring demonstrated | PASS |
+| INT-14 | Network interruption and recovery | Functional disconnection and reconnection demonstrated; controlled network interruption testing incomplete | PARTIALLY VERIFIED |
+| INT-15 | Unauthorized database access | Security rules configured; negative access testing unavailable | NOT VERIFIED |
 
-The expected results must not be
-interpreted as completed or passed
-test results without supporting
-testing evidence.
+### 22.2 Verification Status Distribution
+
+| Verification Status | Number of Listed Evaluations |
+|---|---:|
+| Total Listed Evaluations | 15 |
+| PASS | 11 |
+| PARTIALLY VERIFIED | 2 |
+| NOT VERIFIED | 2 |
+| Recorded Final FAIL | 0 |
+
+### 22.3 Verification Status Interpretation
+
+| Status | Interpretation |
+|---|---|
+| PASS | The specified functional behavior was demonstrated |
+| PARTIALLY VERIFIED | Some required behavior was demonstrated but complete verification remains unavailable |
+| NOT VERIFIED | Sufficient testing evidence or measurements are unavailable |
+| FAIL | An evaluated condition did not meet its expected result |
+| NOT APPLICABLE | The evaluation does not apply to the implemented prototype scope |
+
+### 22.4 Evaluation Boundaries
+
+The test identifiers in this
+document follow the integration
+requirements defined in the
+System Testing Plan.
+
+The identifiers and evaluation
+groupings differ from those
+used in the dedicated Integration
+Testing Results document.
+
+The listed results summarize
+existing development and
+implementation observations.
+
+They do not represent 15
+additional independent experiments.
+
+Some recorded observations
+overlap with hardware,
+software, connectivity,
+and sensor testing records.
+
+The verification distribution
+must not be interpreted as
+an overall system accuracy,
+security, or reliability
+percentage.
+
+### 22.5 Overall Integration Verification
+
+The recorded results demonstrate
+functional integration between
+the sensors, ESP32 firmware,
+wireless network, Firebase,
+and web application.
+
+However, complete alert behavior,
+history visualization, controlled
+network interruption testing,
+and unauthorized access testing
+require further verification.
+
+Overall System Integration
+Verification: PARTIALLY VERIFIED
 
 ---
 
 ## 23. Integration Acceptance Criteria
 
-The integrated prototype should
-satisfy the following criteria:
+### 23.1 Functional Acceptance Criteria
 
-- Both sensors provide usable measurements.
-- The ESP32 processes the measurements.
-- Calibration parameters are applied.
-- Wireless connectivity is established.
-- Firebase receives monitoring information.
-- The web application retrieves available data.
-- Water level and flow rate are displayed.
-- Predefined warning conditions are presented.
-- The system supports independent USB power.
-- The monitoring interface is accessible
-  through compatible web browsers.
+| Acceptance Criterion | Verification Status |
+|---|---|
+| Both sensors provide usable measurements | PASS |
+| ESP32 processes sensor measurements | PASS |
+| Configured calibration parameters are applied | PASS |
+| Wireless connectivity is established | PASS |
+| Firebase receives monitoring information | PASS |
+| Web application retrieves available data | PASS |
+| Water level and flow rate are displayed | PASS |
+| Predefined warning conditions are presented | PARTIALLY VERIFIED |
+| Independent USB power operation is supported | PASS |
+| Compatible desktop and mobile browser access is supported | PASS |
 
-Final acceptance must be supported
-by documented verification results.
+### 23.2 Acceptance Interpretation
+
+The recorded observations demonstrate
+the primary functional integration
+of the AgriMonitor prototype.
+
+The sensors, ESP32 firmware,
+wireless communication, Firebase,
+and web application successfully
+exchange monitoring information.
+
+The recorded low water warning
+also demonstrates functional
+threshold-based alert integration.
+
+However, complete verification
+of every alert condition and
+supporting application feature
+remains necessary.
+
+### 23.3 Additional Verification Requirements
+
+Comprehensive system acceptance
+requires additional evaluation of:
+
+- Independent water level percentage accuracy.
+- Independent flow rate accuracy.
+- Complete history visualization.
+- Complete alert functionality.
+- Unauthorized database access restrictions.
+- Controlled network interruption behavior.
+- Quantitative communication performance.
+- Long-duration system reliability.
+- Formal IoT system evaluation.
+- Agricultural field performance.
+
+### 23.4 Acceptance Boundaries
+
+The recorded results support
+functional prototype feasibility
+within the defined academic
+project scope.
+
+They do not establish formal
+stakeholder acceptance,
+certified measurement accuracy,
+comprehensive system security,
+or permanent agricultural
+deployment readiness.
+
+No official evaluator rating
+or formal stakeholder acceptance
+result is claimed without
+supporting evaluation records.
 
 ---
 
 ## 24. System Integration Security
 
-The integrated system uses or
-requires the following security
-measures:
+### 24.1 Implemented Security Mechanisms
+
+The integrated system uses
+the following security mechanisms:
 
 - Firebase Authentication.
-- Restricted database write permissions.
-- Secure HTTPS/TLS communication.
+- Authenticated monitoring data access.
+- Device-specific database write permissions.
+- HTTPS/TLS cloud communication.
 - Trusted root certificate verification.
-- Protection of device account passwords.
-- Protection of wireless network credentials.
+- Network time synchronization.
+- HTTPS web application hosting.
 - Sanitized public firmware configuration.
-- Restricted access to project accounts.
-- Review of Firebase API key restrictions.
-- Protection of local HTTP endpoints
-  from direct public internet exposure.
 
-The security configuration must
-be reviewed whenever the hardware,
-firmware, database, or application
+### 24.2 Credential Protection
+
+The following information must
+not be exposed in public
+source files or documentation:
+
+- Device account passwords.
+- Private user account passwords.
+- Wireless network credentials.
+- Configuration access point passwords.
+- Authentication tokens.
+- Service account private keys.
+- Other confidential configuration values.
+
+The public firmware uses
+configuration placeholders
+for sensitive account information.
+
+### 24.3 Recorded Security Verification
+
+| Evaluation | Status |
+|---|---|
+| ESP32 Firebase Authentication | PASS |
+| Normal Secure Firebase Communication | PASS |
+| Authorized Device Data Upload | PASS |
+| Database Access Control Implementation | PARTIALLY VERIFIED |
+| Public Repository Security Review | PARTIALLY VERIFIED |
+| Firebase API Key Restriction Review | PARTIALLY VERIFIED |
+| Invalid Authentication Testing | NOT VERIFIED |
+| Unauthorized Database Read Testing | NOT VERIFIED |
+| Unauthorized Database Write Testing | NOT VERIFIED |
+| Negative TLS Certificate Testing | NOT VERIFIED |
+| Comprehensive System Security Assessment | NOT VERIFIED |
+
+### 24.4 Firebase API Key Review
+
+A GitHub secret scanning alert
+associated with the Firebase
+API key in firebase.js was
+identified during repository
+security review.
+
+The same API key was reported
+as being used by the web
+application and ESP32 firmware.
+
+The reviewed key configuration
+included multiple permitted
+Google Cloud APIs and no
+application-level restriction.
+
+The alert remains unresolved
+in the documented security
+review.
+
+The Firebase API key alone
+does not grant authorization
+to protected database records.
+
+However, its permitted APIs
+and application restrictions
+require continued review.
+
+No API key revocation or
+restriction changes are claimed
+as completed.
+
+### 24.5 Local Communication Security
+
+The local HTTP endpoints
+do not implement authentication
+or HTTPS encryption.
+
+The endpoints must remain
+restricted to trusted local
+networks.
+
+Direct public internet exposure
+is not recommended.
+
+### 24.6 Overall Security Verification
+
+Overall System Security
+Verification: PARTIALLY VERIFIED
+
+Successful normal authenticated
+communication does not establish
+complete protection against
+unauthorized access or other
+security vulnerabilities.
+
+Further security verification
+is required whenever the
+firmware, database, web
+application, or network
 configuration changes.
 
 ---
 
 ## 25. Integration Failure Handling
 
-| Failure Condition | System Behavior or Required Response |
+### 25.1 Failure Handling Configuration
+
+| Failure Condition | Configured Behavior or Required Response |
 |---|---|
-| Invalid ultrasonic measurement | Represent measurement as unavailable |
-| No detected flow | Report zero flow and NO FLOW status |
+| Invalid ultrasonic measurement | Represent distance and water level as unavailable |
+| No detected water flow | Report zero flow and NO FLOW status |
 | Wi-Fi connection unavailable | Defer cloud transmission and attempt reconnection |
+| Initial Wi-Fi configuration failure | Restart according to firmware configuration |
+| Network time synchronization failure | Restart after the configured timeout |
 | Firebase authentication unavailable | Defer database upload |
-| Unauthorized database write | Firebase rejects the operation |
+| Unauthorized database write | Reject operation according to configured database rules |
 | Database upload failure | Continue monitoring and handle communication failure |
-| Outdated database information | Check the latest update timestamp |
-| Power interruption | Device operation stops until power is restored |
+| Outdated database information | Evaluate the latest update timestamp |
+| Power interruption | Stop device operation until power is restored |
 | ESP32 restart | Reinitialize the system and accumulated water volume |
 
-The current implementation includes
-basic communication recovery and
-sensor validation mechanisms.
+### 25.2 Recorded Recovery Verification
 
-These mechanisms do not guarantee
-uninterrupted operation under all
-possible failure conditions.
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| No-Flow Detection | Zero flow and NO FLOW status demonstrated | PASS |
+| Device Disconnection Detection | Dashboard status changed | PASS |
+| Device Reconnection | Monitoring resumed without manual page refresh | PASS |
+| Normal Device Restart | Secure startup and Firebase upload demonstrated | PASS |
+| Complete Invalid Measurement Handling | Dedicated verification unavailable | NOT VERIFIED |
+| WiFiManager Failure Recovery | Complete controlled testing unavailable | NOT VERIFIED |
+| Network Time Synchronization Failure | Dedicated failure testing unavailable | NOT VERIFIED |
+| Invalid Authentication Recovery | Dedicated testing unavailable | NOT VERIFIED |
+| Unauthorized Database Write Rejection | Negative testing unavailable | NOT VERIFIED |
+| Exact Recovery Duration | Formal timing measurements unavailable | NOT VERIFIED |
+| Repeated Recovery Reliability | Quantitative testing unavailable | NOT VERIFIED |
+
+### 25.3 Data Recovery Limitations
+
+The database maintains the
+latest successfully uploaded
+monitoring record during
+communication interruptions.
+
+The current implementation
+does not provide permanent
+offline measurement buffering
+or automatic retransmission
+of missed historical readings.
+
+Accumulated water volume
+resets when the ESP32 restarts.
+
+### 25.4 Recovery Interpretation
+
+The available testing records
+demonstrate functional device
+disconnection detection and
+monitoring recovery.
+
+However, complete failure
+handling and recovery behavior
+remain partially verified.
+
+The implemented mechanisms
+do not guarantee uninterrupted
+operation under all possible
+failure conditions.
 
 ---
 
@@ -941,36 +1588,99 @@ automatic irrigation actuator control.
 
 ## 27. System Integration Limitations
 
-The current integrated prototype
-has the following limitations:
+### 27.1 Hardware Limitations
 
 - Supports one water level monitoring point.
 - Supports one water flow monitoring point.
 - Requires continuous electrical power.
-- Requires Wi-Fi and internet connectivity
-  for cloud-based monitoring.
+- Does not include backup power.
+- Actual electrical current consumption was not measured.
+- Agricultural environmental durability was not formally evaluated.
+
+### 27.2 Measurement Limitations
+
+- Sensor readings depend on installation and calibration.
+- Independent water level percentage accuracy was not established.
+- Independent flow rate accuracy was not established.
+- Complete invalid measurement handling remains unverified.
+- Formal measurement acceptance tolerances were not established.
+
+### 27.3 Communication Limitations
+
+- Requires compatible Wi-Fi and internet connectivity for cloud monitoring.
 - Depends on Firebase service availability.
-- Does not include permanent offline storage.
-- Does not maintain a complete historical
-  database archive.
-- Accumulated water volume resets after
-  an ESP32 restart.
-- Does not include automatic pump control.
-- Does not include automatic valve control.
-- Does not include SMS or email notifications.
-- Requires additional long-term reliability
-  and field-based evaluation.
+- Requires valid authentication for protected database operations.
+- Exact sensor and upload intervals were not formally measured.
+- End-to-end communication latency was not established.
+- Packet-loss rate was not established.
+- Exact network recovery duration was not measured.
+- Complete controlled network interruption testing remains unverified.
 
-The prototype is intended to demonstrate
-the feasibility of IoT-based irrigation
-monitoring within a controlled setup.
+### 27.4 Data Management Limitations
 
-Actual agricultural field performance
-has not yet been established through
-comprehensive field testing.
+- Firebase maintains the latest available monitoring record.
+- Permanent historical data storage is not implemented.
+- Permanent offline measurement buffering is not implemented.
+- Missed historical measurements are not automatically retransmitted.
+- Accumulated water volume resets when the ESP32 restarts.
+- Complete monitoring history visualization remains unverified.
+
+### 27.5 Application and Alert Limitations
+
+- Complete authentication workflow testing remains unavailable.
+- Complete responsive layout verification remains incomplete.
+- Complete profile and settings functionality remains unverified.
+- Complete alert behavior remains partially verified.
+- SMS and email notifications are not implemented.
+- Guaranteed background push notifications are not implemented.
+
+### 27.6 Security Limitations
+
+- Complete unauthorized database access testing remains unverified.
+- Negative authentication testing remains unverified.
+- Negative TLS certificate testing remains unverified.
+- Local HTTP endpoints do not implement authentication or HTTPS encryption.
+- Firebase API key configuration requires continued review.
+- Comprehensive system security assessment was not conducted.
+
+### 27.7 Operational Limitations
+
+- Automatic water pump control is not implemented.
+- Automatic irrigation valve control is not implemented.
+- Automated irrigation scheduling is not implemented.
+- Multiple farm monitoring is not implemented.
+- Users remain responsible for manual corrective actions.
+
+### 27.8 Evaluation and Deployment Limitations
+
+The prototype was developed
+for controlled testing and
+academic demonstration.
+
+Formal long-duration reliability
+testing was not established.
+
+Formal stakeholder evaluation
+results are unavailable.
+
+Permanent agricultural field
+deployment and actual farm
+performance have not been
+established.
+
+The recorded functional results
+do not establish guaranteed
+water savings, agricultural
+productivity improvements,
+economic benefits, or
+uninterrupted system operation.
+
+Further technical verification,
+IoT system evaluation, and
+agricultural field testing
+are recommended.
 
 ---
-
 ## 28. Future System Integration Improvements
 
 Possible future improvements include:
@@ -997,45 +1707,154 @@ of the current prototype.
 
 ## 29. Related Documentation
 
+### Project Documentation
+
+- [Project Overview](../01-project-documentation/project-overview.md)
+- [Project Objectives](../01-project-documentation/project-objectives.md)
+- [Problem Statement](../01-project-documentation/problem-statement.md)
+- [Scope and Limitations](../01-project-documentation/scope-and-limitations.md)
+- [IoT Technical Justification](../01-project-documentation/iot-technical-justification.md)
+- [Existing System Analysis](../01-project-documentation/existing-system-analysis.md)
+- [Proposed Technological Enhancement](../01-project-documentation/proposed-technological-enhancement.md)
+
+### System Architecture
+
+- [System Architecture](../02-system-architecture/system-architecture.md)
+- [Data Flow Diagram](../02-system-architecture/data-flow-diagram.md)
+- [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
+- [System Process Flowchart](../02-system-architecture/system-process-flowchart.md)
+
+### Hardware Documentation
+
+- [Hardware Specifications](../03-hardware-documentation/hardware-specifications.md)
+- [Bill of Materials](../03-hardware-documentation/bill-of-materials.md)
+- [Sensor Documentation](../03-hardware-documentation/sensor-documentation.md)
+- [Microcontroller Documentation](../03-hardware-documentation/microcontroller-documentation.md)
+- [Sensor Calibration](../03-hardware-documentation/sensor-calibration.md)
+
+### Technical Implementation
+
 - [Firmware Implementation](firmware-implementation.md)
 - [Web Application Implementation](web-application-implementation.md)
 - [Database Implementation](database-implementation.md)
 - [Communication and Connectivity](communication-and-connectivity.md)
-- [System Architecture](../02-system-architecture/system-architecture.md)
-- [Data Flow Diagram](../02-system-architecture/data-flow-diagram.md)
-- [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
-- [Hardware Specifications](../03-hardware-documentation/hardware-specifications.md)
-- [Sensor Calibration](../03-hardware-documentation/sensor-calibration.md)
-- [AgriMonitor System Repository](https://github.com/josielderosa-mabini/agrimonitor)
-- [Live Web Application](https://josielderosa-mabini.github.io/agrimonitor/index.html)
+- [Security Implementation](security-implementation.md)
+
+### Testing and Evaluation
+
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+
+### System Repository
+
+https://github.com/josielderosa-mabini/agrimonitor
+
+### Deployed Web Application
+
+https://josielderosa-mabini.github.io/agrimonitor/index.html
 
 ---
 
 ## 30. Conclusion
 
 The AgriMonitor system integration
-combines physical sensors, ESP32
-firmware, wireless communication,
-Firebase services, and a web-based
-monitoring application.
+combines physical sensors,
+ESP32 firmware, wireless
+communication, Firebase services,
+and a web-based monitoring
+application.
 
-The integrated architecture allows
-sensor measurements to be processed
-and transmitted to a cloud database
-for presentation through the
+The developed architecture
+allows sensor measurements
+to be processed and transmitted
+to a cloud database for
+presentation through the
 AgriMonitor web interface.
 
-The system supports water level
-monitoring, water flow monitoring,
-and web-based warning conditions.
+The recorded implementation
+and testing activities demonstrate:
 
-The integrated prototype provides
-a technical foundation for accessible
-irrigation monitoring and informed
-decision-making for small-scale
-agricultural applications.
+- Functional ultrasonic water level monitoring.
+- Functional water flow monitoring.
+- Sensor calibration integration.
+- Accumulated water volume calculation.
+- Wireless network connectivity.
+- Authenticated Firebase communication.
+- Secure cloud data transmission.
+- Web-based monitoring.
+- Remote desktop and mobile access.
+- Low water level warning generation.
+- Device disconnection detection.
+- Monitoring recovery.
+- Independent USB power operation.
 
-Further testing and field evaluation
-are necessary to establish the
-long-term performance and reliability
-of the system.
+The ultrasonic distance comparison
+produced a mean measurement
+agreement of 95.26% across
+six trials.
+
+The five trials within the
+calibrated distance range
+produced a mean measurement
+agreement of 97.40%.
+
+The independent accumulated
+water volume comparison
+produced a mean measurement
+agreement of 90.86%.
+
+These results represent separate
+sensor measurement evaluations
+rather than an overall
+system accuracy rating.
+
+The integration verification
+summary contains 15 grouped
+evaluation entries.
+
+Eleven evaluations were classified
+as PASS, two were classified
+as PARTIALLY VERIFIED, and
+two remain NOT VERIFIED.
+
+These classifications summarize
+existing implementation and
+testing observations rather
+than additional independent
+experiments.
+
+Overall System Integration
+Verification Status:
+
+PARTIALLY VERIFIED
+
+The developed prototype demonstrates
+the functional feasibility
+of integrating IoT hardware,
+embedded software, wireless
+communication, cloud services,
+and web-based monitoring.
+
+However, comprehensive measurement
+accuracy, complete application
+functionality, quantitative
+communication performance,
+security verification, and
+long-duration reliability
+require further evaluation.
+
+The current implementation
+supports irrigation monitoring
+and manual decision-making
+rather than automatic
+irrigation control.
+
+Further technical testing,
+formal IoT system evaluation,
+and agricultural field validation
+are recommended before permanent
+agricultural deployment.
