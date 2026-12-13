@@ -164,21 +164,46 @@ configured calibration values.
 |---|---|
 | Empty Container Distance | 22.16 cm |
 | Full Container Distance | 5.90 cm |
+| Calibrated Distance Span | 16.26 cm |
 | Minimum Water Level | 0% |
 | Maximum Water Level | 100% |
 
 The water level percentage is calculated using:
 
-Water Level (%) =
-((Empty Distance - Measured Distance) /
-(Empty Distance - Full Distance)) x 100
+```text
+WL = ((22.16 - d) / (22.16 - 5.90)) × 100
 
-The calculated percentage is limited to
-a range of 0% to 100%.
+WL = ((22.16 - d) / 16.26) × 100
+```
 
-Invalid ultrasonic measurements are treated
-as unavailable rather than automatically
-interpreted as an empty water container.
+Where:
+
+- WL = Calculated water level (%)
+- d = Measured distance (cm)
+- 22.16 = Empty reference distance (cm)
+- 5.90 = Full reference distance (cm)
+- 16.26 = Calibrated distance span (cm)
+
+For valid distance measurements, the
+calculated percentage is constrained
+to a range of 0% to 100%.
+
+The calculated percentage represents
+the calibrated water height range
+rather than a direct measurement
+of total container volume.
+
+Invalid ultrasonic measurements are
+treated as unavailable rather than
+automatically interpreted as an
+empty water container.
+
+Functional water level monitoring
+was successfully demonstrated.
+
+Independent water level percentage
+accuracy and complete invalid data
+handling remain unverified.
 
 ### 6.2 Water Flow Measurement
 
@@ -222,16 +247,45 @@ water flow rate and accumulated water volume.
 
 | Parameter | Configured Value |
 |---|---|
-| Flow Calibration Factor | 7.7167 |
+| Flow Calibration Factor | 7.7167 Hz per (L/min) |
 | Pulses per Liter | 463.0 |
 | Flow Rate Unit | L/min |
 | Accumulated Volume Unit | Liters |
 
-The accumulated water volume is calculated
-using the configured pulses-per-liter value.
+### Flow Rate Calculation
 
-The accumulated volume resets when the
-ESP32 restarts.
+```text
+Frequency (Hz) = Pulse Count / Elapsed Time (s)
+
+Flow Rate (L/min) = Frequency / 7.7167
+```
+
+### Accumulated Water Volume Calculation
+
+```text
+Total Water Volume (L) = Accumulated Pulses / 463.0
+```
+
+The calibration values were obtained
+from three one-liter calibration trials.
+
+The accumulated water volume is
+maintained during the current
+ESP32 operating session.
+
+The accumulated volume resets when
+the ESP32 restarts.
+
+Functional water flow detection
+was successfully demonstrated.
+
+Independent accumulated water volume
+comparison testing produced a mean
+measurement agreement of 90.86%.
+
+This result does not establish
+independently verified flow rate
+accuracy.
 
 ## 7. Firebase Data Transmission Process
 
@@ -264,12 +318,13 @@ flowchart TD
     class E,F,G,H process
 ```
 
-The ESP32 collects sensor readings every
-one second.
+The ESP32 performs sensor measurements
+at a configured interval of one second.
 
-Firebase uploads are configured to occur
-every five seconds when the required
-network, authentication, and sensor data
+Firebase upload attempts are scheduled
+approximately every five seconds when
+the required network, authentication,
+sensor data, and database operation
 conditions are satisfied.
 
 The uploaded information includes:
@@ -281,12 +336,29 @@ The uploaded information includes:
 - status
 - lastUpdated
 
-Firebase Realtime Database maintains the
-latest available sensor readings under
-the sensorData database path.
+Firebase Realtime Database maintains
+the latest available monitoring record
+under the /sensorData database path.
 
 The lastUpdated field uses a Firebase
-server timestamp.
+server-generated timestamp expressed
+in milliseconds since the Unix epoch.
+
+Invalid ultrasonic measurements are
+represented as null in the transmitted
+payload.
+
+Successful Firebase data transmission
+was demonstrated during prototype testing.
+
+However, actual transmission intervals,
+end-to-end latency, and packet loss
+were not formally measured.
+
+The configured five-second interval
+does not guarantee that every successful
+database update occurs exactly five
+seconds apart.
 
 ## 8. Web Application Process
 
@@ -330,17 +402,40 @@ flowchart TD
 The AgriMonitor web application provides
 the user-facing monitoring interface.
 
-Firebase Authentication and database security
-rules support authorized access to sensor data.
+Firebase Authentication and database
+security rules support authorized
+access to sensor data.
 
-The application retrieves available monitoring
-information and presents it through the
-dashboard and supported monitoring modules.
+The application retrieves available
+monitoring information and presents
+it through the dashboard and supported
+monitoring modules.
 
-This flowchart represents the intended
-application workflow. The exact authentication,
-error handling, and navigation behavior must
-be verified against the deployed application.
+### 8.1 Application Process Verification
+
+| Application Process | Verification Status |
+|---|---|
+| Website accessibility | PASS |
+| Water level monitoring | PASS |
+| Water flow monitoring | PASS |
+| Firebase data synchronization | PASS |
+| Remote monitoring | PASS |
+| Authenticated dashboard access | PARTIALLY VERIFIED |
+| Complete navigation behavior | PARTIALLY VERIFIED |
+| Recent reading visualization | NOT VERIFIED |
+| Complete authentication workflow | NOT VERIFIED |
+| Invalid measurement handling | NOT VERIFIED |
+
+The flowchart represents the logical
+application workflow.
+
+The available functional observations
+demonstrate the primary monitoring
+capabilities of the prototype.
+
+Complete application behavior remains
+subject to additional source code
+review and functional testing.
 
 ## 9. Web-Based Alert Process
 
@@ -350,7 +445,7 @@ flowchart TD
     A([Receive Monitoring Data])
     A --> B{"Valid Water Level Available?"}
 
-    B -->|Yes| C{"Below Configured Low-Level Threshold?"}
+    B -->|Yes| C{"Water Level Below 25%?"}
     B -->|No| E{"No Water Flow Detected?"}
 
     C -->|Yes| D["Display Low Water Level Warning"]
@@ -378,71 +473,137 @@ flowchart TD
     class F critical
 ```
 
-The alert mechanism is intended to evaluate
-available sensor readings against configured
+The alert mechanism evaluates available
+sensor readings against configured
 monitoring conditions.
 
 The primary alert conditions include:
 
-| Condition | Intended Alert |
+| Condition | Monitoring Alert |
 |---|---|
-| Water level below configured threshold | Low Water Level Warning |
-| No detected water flow | No-Flow Alert |
+| Valid water level below 25% | Low Water Level Warning |
+| No detected water flow (0 L/min) | No-Flow Alert Condition |
 | No configured warning condition detected | Normal Monitoring |
 
-Both low water level and no-flow conditions
-may occur at the same time.
+Both low water level and no-flow
+conditions may occur at the same time.
+
+### 9.1 Alert Process Verification
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Low water level warning | Warning displayed at 23.75% water level | PASS |
+| No-flow detection | 0 L/min and NO FLOW status observed | PASS |
+| No-flow alert notification | Separate notification behavior not fully documented | NOT VERIFIED |
+| Exact threshold boundary at 25% | Dedicated boundary testing unavailable | NOT VERIFIED |
+| Simultaneous alert conditions | Complete testing unavailable | NOT VERIFIED |
+| Invalid measurement alert handling | Complete testing unavailable | NOT VERIFIED |
+| Repeated alert handling | Complete testing unavailable | NOT VERIFIED |
 
 A no-flow condition does not necessarily
-indicate equipment failure because irrigation
-may have been intentionally stopped.
+indicate equipment failure because
+irrigation may have been intentionally
+stopped.
 
 Users must inspect the actual irrigation
 conditions before taking corrective action.
 
-The exact alert thresholds, severity levels,
-and invalid-data handling must be verified
-against the current web application source code.
+The system provides monitoring information
+and alerts but does not automatically
+activate pumps or irrigation valves.
+
+Complete alert behavior remains subject
+to additional functional testing.
 
 ## 10. Continuous Monitoring Process
 
-The ESP32 repeatedly performs sensor measurements
-and data processing while the device remains
-powered and operational.
+The ESP32 repeatedly performs sensor
+measurements and data processing
+while the device remains powered
+and operational.
 
 | Operation | Configuration |
 |---|---|
-| Sensor Measurement | Every 1 second |
-| Firebase Upload | Every 5 seconds |
+| Sensor Measurement | 1-second configured interval |
+| Firebase Upload | 5-second configured interval |
 | Serial Communication | 115200 baud |
-| Cloud Communication | HTTPS |
+| Cloud Communication | HTTPS/TLS |
 | Local Web Server | HTTP Port 80 |
+| Dashboard Data Freshness Threshold | Approximately 20 seconds as documented |
 
-The web application displays the latest
-available cloud data.
+The web application displays the
+latest available cloud data.
 
-The sensor measurement interval and Firebase
-upload interval are separate operations.
+The sensor measurement interval
+and Firebase upload interval
+are separate operations.
 
-The system does not guarantee that every
-individual sensor measurement is permanently
-stored in the cloud database.
+Actual update timing depends on
+network availability, authentication
+readiness, and database operation status.
+
+The configured intervals do not
+represent independently measured
+communication performance.
+
+The system does not guarantee that
+every individual sensor measurement
+is permanently stored in the
+cloud database.
+
+Long-duration continuous monitoring
+reliability was not formally evaluated.
 
 ## 11. Error Handling and Recovery
 
-| Condition | System Behavior |
+| Condition | Implemented or Expected System Behavior |
 |---|---|
 | Wi-Fi connection failure during setup | Configuration portal or device restart |
-| Network time synchronization failure | Device restart after timeout |
+| Network time synchronization failure | Device restart after configured timeout |
 | Invalid ultrasonic measurement | Distance and water level treated as unavailable |
 | No detected water flow | Flow status indicates NO FLOW |
-| Firebase not ready | Upload is skipped until conditions are satisfied |
+| Firebase not ready | Upload is skipped until required conditions are satisfied |
 | Internet interruption | Cloud updates may become unavailable or delayed |
+| Outdated monitoring data | Dashboard indicates unavailable or disconnected device communication |
+| Network connectivity restored | Transmission resumes when required conditions are satisfied |
 | Power interruption | Device operation stops |
 | Device restart | Initialization resumes and accumulated volume resets |
 
-The actual recovery time and reliability
-must be evaluated through system testing.
+### 11.1 Recovery Process Verification
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Normal Wi-Fi connection | Successful connection established | PASS |
+| Normal NTP synchronization | Valid system time obtained | PASS |
+| No-flow detection | Zero flow rate and NO FLOW status observed | PASS |
+| Network interruption | Disconnected status displayed | PASS |
+| Network recovery | Monitoring resumed after reconnection | PASS |
+| Dashboard status update | Status changed without manual browser refresh | PASS |
+| Independent power operation | Monitoring continued using USB charger | PASS |
+| WiFiManager configuration portal | Complete functional verification unavailable | NOT VERIFIED |
+| NTP timeout recovery | Dedicated failure testing unavailable | NOT VERIFIED |
+| Invalid ultrasonic data handling | Complete end-to-end testing unavailable | NOT VERIFIED |
+| Actual disconnection detection duration | Formal timing measurements unavailable | NOT VERIFIED |
+| Actual network recovery duration | Formal timing measurements unavailable | NOT VERIFIED |
+| Controlled power interruption and recovery | Complete verification unavailable | NOT VERIFIED |
+| Long-duration system reliability | Formal continuous operation testing unavailable | NOT VERIFIED |
+
+The recorded observations demonstrate
+functional monitoring and recovery
+under the tested prototype conditions.
+
+However, automatic recovery is not
+guaranteed under every possible
+network or power failure condition.
+
+The current firmware does not
+permanently buffer or retransmit
+every missed measurement.
+
+The listed observations overlap with
+existing system testing records and
+must not be counted as additional
+independent experiments.
 
 ## 12. User Intervention Process
 
@@ -462,16 +623,79 @@ The current prototype does not automatically
 activate water pumps or irrigation valves.
 
 ## 13. Process Limitations
+## 13. Process Limitations
 
-- Continuous operation requires stable electrical power.
-- Remote monitoring requires internet connectivity.
-- Sensor accuracy depends on calibration and installation.
-- Invalid measurements may result in unavailable values.
-- Cloud updates may be delayed during network interruptions.
-- Permanent historical data storage is not implemented.
-- Accumulated water volume resets after a device restart.
-- Web-based alerts depend on available monitoring data.
-- Corrective irrigation actions remain manual.
+The current AgriMonitor system process
+has the following limitations:
+
+- Continuous operation requires stable
+  electrical power.
+
+- Remote monitoring requires internet
+  connectivity.
+
+- Normal firmware startup requires
+  successful network time synchronization.
+
+- Sensor accuracy depends on calibration,
+  installation, and measurement conditions.
+
+- Invalid measurements may result in
+  unavailable monitoring values.
+
+- Cloud updates may be delayed during
+  network interruptions.
+
+- Permanent historical data storage
+  is not implemented.
+
+- Permanent offline measurement
+  buffering is not implemented.
+
+- Missed measurements are not
+  automatically retransmitted.
+
+- Accumulated water volume resets
+  after a device restart.
+
+- Web-based alerts depend on available
+  monitoring information.
+
+- Independent water level percentage
+  accuracy was not established.
+
+- Independent flow rate accuracy
+  was not established.
+
+- Actual communication intervals,
+  latency, and packet loss were
+  not formally measured.
+
+- Complete invalid measurement
+  handling remains unverified.
+
+- Comprehensive security verification
+  remains incomplete.
+
+- Long-duration system reliability
+  was not formally evaluated.
+
+- Actual agricultural field operation
+  remains unverified.
+
+- Corrective irrigation actions
+  remain manual.
+
+- Automatic pump and valve control
+  are not implemented.
+
+The process flowcharts describe the
+logical operation of the current
+controlled AgriMonitor prototype.
+
+The available functional results
+must be interpreted within these
+implementation and testing limitations.
 
 ## 14. Related Technical Resources
 
@@ -488,7 +712,19 @@ Related Documentation:
 - [System Architecture](system-architecture.md)
 - [Data Flow Diagram](data-flow-diagram.md)
 - [Hardware Wiring Diagram](hardware-wiring-diagram.md)
-
+- [Sensor Calibration](../03-hardware-documentation/sensor-calibration.md)
+- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
+- [Web Application Implementation](../04-technical-implementation/web-application-implementation.md)
+- [Database Implementation](../04-technical-implementation/database-implementation.md)
+- [Communication and Connectivity](../04-technical-implementation/communication-and-connectivity.md)
+- [System Integration](../04-technical-implementation/system-integration.md)
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+  
 ## 15. Conclusion
 
 The AgriMonitor system process demonstrates
@@ -504,10 +740,41 @@ over irrigation operations.
 
 ## 16. Reference
 
-The process flowcharts are based on the
-AgriMonitor project proposal for Academic
-Year 2026-2027 and the current prototype
-hardware and software configuration.
+The process flowcharts are based on
+the following project resources:
 
+- Original AgriMonitor project proposal
+  for Academic Year 2026-2027.
+
+- Current ESP32 firmware implementation.
+
+- Documented hardware configuration.
+
+- Sensor calibration records.
+
+- Actual system implementation records.
+
+- Hardware and software testing results.
+
+- Sensor accuracy testing records.
+
+- Integration testing results.
+
+- Connectivity and reliability
+  testing records.
+
+The flowcharts represent simplified
+logical system processes rather than
+an exact representation of every
+firmware instruction or application event.
+
+Implemented processes and recorded
+functional observations are distinguished
+from expected behavior that requires
+additional verification.
+
+Complete application-specific behavior
+remains subject to further source code
+review and system testing.
 Application-specific behavior must be confirmed
 through source code review and system testing.
