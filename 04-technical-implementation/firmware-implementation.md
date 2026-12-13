@@ -180,7 +180,15 @@ the water surface.
 
 The general distance calculation is:
 
-Distance (cm) = (Echo Duration x 0.0343) / 2
+```text
+Distance (cm) = (Echo Duration × 0.0343) / 2
+```
+
+Where:
+
+- Echo Duration = Measured echo duration in microseconds
+- 0.0343 = Approximate speed of sound in cm/µs
+- 2 = Accounts for the round-trip travel of sound
 
 The firmware accepts distances within
 the configured range of 2 to 400 cm.
@@ -194,12 +202,28 @@ The measured distance is converted into
 a water level percentage using the
 configured reference distances.
 
-Water Level (%) =
+```text
+WL = ((22.16 - d) / (22.16 - 5.90)) × 100
 
-((22.16 - Distance) / (22.16 - 5.90)) x 100
+WL = ((22.16 - d) / 16.26) × 100
+```
 
-The calculated percentage is constrained
+Where:
+
+- WL = Calculated water level (%)
+- d = Measured distance (cm)
+- 22.16 = Empty reference distance (cm)
+- 5.90 = Full reference distance (cm)
+- 16.26 = Calibrated distance span (cm)
+
+For valid distance measurements, the
+calculated percentage is constrained
 to a range of 0% to 100%.
+
+The calculated percentage represents
+the calibrated water height range
+rather than a direct measurement
+of total container volume.
 
 ### 8.3 Invalid Measurement Handling
 
@@ -211,6 +235,10 @@ outside the accepted range.
 Invalid measurements are represented
 as unavailable rather than being
 treated as a valid empty water level.
+
+Complete end-to-end verification of
+invalid measurement handling was
+not independently documented.
 
 ---
 
@@ -245,13 +273,21 @@ The recorded pulse count and elapsed
 measurement time are used to calculate
 the pulse frequency.
 
-Pulse Frequency (Hz) =
+```text
+Frequency (Hz) = Pulse Count / Elapsed Time (s)
 
-Pulse Count / Elapsed Time (s)
+Flow Rate (L/min) = Frequency / 7.7167
+```
 
-Flow Rate (L/min) =
+Where:
 
-Pulse Frequency / 7.7167
+- Pulse Count = Number of detected pulses
+- Elapsed Time = Measurement duration in seconds
+- Frequency = Number of pulses per second
+- 7.7167 = Calibrated flow sensor factor in Hz per (L/min)
+
+The calibration factor was obtained
+from three one-liter calibration trials.
 
 ### 9.3 Accumulated Water Volume
 
@@ -259,15 +295,30 @@ The firmware estimates accumulated
 water volume using the calibrated
 pulses-per-liter value.
 
-Total Water Volume (L) =
+```text
+Total Water Volume (L) = Accumulated Pulses / 463.0
+```
 
-Accumulated Pulses / 463.0
+Where:
+
+- Accumulated Pulses = Total detected pulses
+- 463.0 = Calibrated number of pulses per liter
 
 The accumulated water volume is
 maintained during the current
 operating session.
 
 It resets when the ESP32 restarts.
+
+Independent water volume comparison
+testing produced a mean measurement
+agreement of 90.86%.
+
+This result describes accumulated
+volume measurement agreement and
+does not establish independently
+verified flow rate accuracy.
+
 
 ### 9.4 Flow Status Processing
 
@@ -314,27 +365,40 @@ to manage sensor measurements and
 Firebase data transmission.
 
 | Operation | Configured Interval |
-|---|---|
+|---|---:|
 | Sensor Measurement | 1000 milliseconds |
 | Firebase Upload | 5000 milliseconds |
 
-The Firebase transmission interval is
-defined as:
-
-```cpp
-const unsigned long firebaseInterval = 5000;
-```
-
-Sensor measurements are processed
+Sensor measurements are scheduled
 approximately every second.
 
 The latest available measurements are
 scheduled for Firebase transmission
 approximately every five seconds.
 
-The actual upload timing depends on
-network availability, authentication,
-and database operation status.
+The actual upload timing depends on:
+
+- Wireless network availability.
+- Internet connectivity.
+- Firebase authentication readiness.
+- Database operation status.
+- Availability of valid sensor readings.
+- Completion of previous upload requests.
+
+The configured intervals describe
+the intended firmware scheduling.
+
+Actual transmission intervals,
+end-to-end latency, and timing
+consistency were not formally measured.
+
+| Evaluation | Status |
+|---|---|
+| Sensor measurement scheduling | Configured |
+| Firebase upload scheduling | Configured |
+| Successful Firebase transmission | PASS |
+| Independent upload interval measurement | NOT VERIFIED |
+| Formal end-to-end latency | NOT VERIFIED |
 
 ---
 
@@ -570,13 +634,31 @@ current sensor readings in JSON format.
 The endpoint supports local monitoring
 and technical troubleshooting.
 
-The local endpoint does not use
-Firebase Authentication and permits
-cross-origin requests.
+The local HTTP endpoint:
 
-It must only be used within a trusted
-local network and should not be exposed
-directly to the public internet.
+- Does not implement Firebase Authentication.
+- Does not implement separate user authentication.
+- Does not use HTTPS encryption.
+- Permits cross-origin requests.
+- May be accessed by devices that can reach the ESP32.
+
+The endpoint must only be used within
+a trusted local network.
+
+Direct public internet exposure
+and port forwarding are not recommended.
+
+| Endpoint | Verification Status |
+|---|---|
+| Root endpoint (/) | PASS |
+| Sensor data endpoint (/data) | NOT VERIFIED |
+
+The root endpoint was successfully
+demonstrated during development.
+
+Complete independent verification
+of the current sensor data endpoint
+was not documented.
 
 ---
 
@@ -718,29 +800,65 @@ compatible USB power adapter.
 
 ---
 
-## 22. Firmware Testing Requirements
+## 22. Firmware Testing and Verification Results
 
-| Test | Expected Result |
+| Test ID | Firmware Test | Recorded Result | Status |
+|---|---|---|---|
+| FW-01 | Firmware compilation | Successful compilation recorded | PASS |
+| FW-02 | Firmware upload | ESP32 successfully programmed | PASS |
+| FW-03 | Sensor initialization | Ultrasonic and flow sensor readings obtained | PASS |
+| FW-04 | Ultrasonic measurement | Distance and water level readings generated | PASS |
+| FW-05 | Flow pulse detection | Pulses detected during water movement | PASS |
+| FW-06 | Wi-Fi connectivity | Wireless connection successfully established | PASS |
+| FW-07 | Time synchronization | Successful NTP synchronization recorded | PASS |
+| FW-08 | Firebase authentication | Successful authenticated device connection | PASS |
+| FW-09 | Database transmission | Sensor data successfully uploaded | PASS |
+| FW-10 | Local HTTP server | Root endpoint demonstrated; complete endpoint verification unavailable | PARTIALLY VERIFIED |
+| FW-11 | Independent power operation | Monitoring continued using USB charger | PASS |
+| FW-12 | Network recovery | Monitoring resumed after connectivity restoration | PASS |
+
+### 22.1 Firmware Testing Status Summary
+
+| Status | Number of Test Cases |
+|---|---:|
+| Total Listed Firmware Test Cases | 12 |
+| PASS | 11 |
+| PARTIALLY VERIFIED | 1 |
+| Recorded Final FAIL | 0 |
+
+The recorded results demonstrate
+functional operation of the major
+embedded software components.
+
+The classifications are based on
+available development and system
+implementation records.
+
+These observations overlap with
+hardware, software, integration,
+and connectivity testing records.
+
+They must not be counted as
+additional independent experiments.
+
+### 22.2 Additional Firmware Verification
+
+| Evaluation | Status |
 |---|---|
-| Firmware compilation | No compilation errors |
-| Firmware upload | Successful ESP32 programming |
-| Sensor initialization | Sensors available for measurement |
-| Ultrasonic measurement | Valid distance and water level |
-| Flow pulse detection | Pulses detected during water movement |
-| Wi-Fi configuration | Successful network connection |
-| Time synchronization | Valid system time obtained |
-| Firebase authentication | Authorized device connection |
-| Database transmission | Latest sensorData record updated |
-| Local HTTP server | Accessible monitoring endpoints |
-| Independent power operation | ESP32 operates without laptop connection |
-| Network recovery | Communication resumes when connectivity is restored |
+| Invalid ultrasonic data handling | NOT VERIFIED |
+| Independent flow rate accuracy | NOT VERIFIED |
+| Independent upload interval measurement | NOT VERIFIED |
+| Formal end-to-end latency | NOT VERIFIED |
+| Negative TLS certificate testing | NOT VERIFIED |
+| Long-duration firmware reliability | NOT VERIFIED |
+| Automatic pump and valve control | NOT APPLICABLE |
 
-The table defines firmware verification
-requirements and expected results.
+The absence of recorded final
+failures does not establish that
+the firmware is free from defects.
 
-Actual testing outcomes and supporting
-evidence are maintained separately in
-the testing and evaluation documentation.
+Additional testing remains necessary
+for comprehensive firmware evaluation.
 
 ---
 
@@ -773,8 +891,10 @@ following limitations:
 - Requires continuous electrical power.
 - Requires Wi-Fi for cloud-based monitoring.
 - Does not include permanent offline storage.
-- Does not automatically preserve accumulated
-  water volume after a restart.
+- Does not automatically retransmit all missed
+  measurements after network interruption.
+- Does not preserve accumulated water volume
+  after an ESP32 restart.
 - Does not maintain a permanent database
   record of every sensor measurement.
 - Supports one water level sensor and
@@ -783,8 +903,28 @@ following limitations:
 - Does not include automatic valve control.
 - Does not implement authenticated local
   HTTP endpoints.
+- Does not implement HTTPS encryption
+  for local HTTP endpoints.
 - Cloud update timing may vary depending
   on network and authentication conditions.
+- Independent water level percentage
+  accuracy was not established.
+- Independent flow rate accuracy
+  was not established.
+- Complete invalid sensor data handling
+  was not independently verified.
+- Formal transmission latency and
+  packet-loss measurements were not recorded.
+- Long-duration firmware reliability
+  was not formally evaluated.
+- Comprehensive security verification
+  remains incomplete.
+
+The firmware is intended for controlled
+prototype monitoring and demonstration.
+
+The recorded functional results must
+be interpreted within these limitations.
 
 ---
 
@@ -816,7 +956,17 @@ in the current operating firmware.
 - [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
 - [Firmware Source Code](https://github.com/josielderosa-mabini/agrimonitor/blob/main/firmware/AgriMonitor/AgriMonitor.ino)
 - [AgriMonitor System Repository](https://github.com/josielderosa-mabini/agrimonitor)
-
+- [Security Implementation](security-implementation.md)
+- [Database Implementation](database-implementation.md)
+- [Communication and Connectivity](communication-and-connectivity.md)
+- [System Integration](system-integration.md)
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+  
 ---
 
 ## 27. Conclusion
