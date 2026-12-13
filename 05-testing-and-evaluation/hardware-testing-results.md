@@ -334,7 +334,9 @@ the sensor and water surface.
 | Dashboard observation 2 | 71.21% water level |
 | Recorded startup distance | 20.55 cm |
 | Recorded startup water level | 9.93% |
-| Low water condition | Low-water warning popup appeared |
+| Configured low-water threshold | Below 25% |
+| Recorded low-water condition | 23.75% |
+| Low-water warning | Warning popup successfully displayed |
 
 ### 9.5 Functional Testing Result
 
@@ -368,24 +370,42 @@ reference distances:
 | Full Reference Distance | 5.90 cm |
 | Calibrated Distance Range | 16.26 cm |
 
-The calibrated distance range is:
+### Calibrated Distance Range
 
-22.16 - 5.90 = 16.26 cm
+```text
+Range = Empty Distance - Full Distance
 
-The firmware calculates water level
-using the following formula:
+Range = 22.16 - 5.90
 
-Water Level (%) =
+Range = 16.26 cm
+```
 
-((22.16 - Measured Distance) / 16.26) x 100
+### Water Level Calculation
 
-The resulting water level percentage
-is constrained to a range of 0% to 100%.
+```text
+WL = ((22.16 - d) / 16.26) × 100
+```
+
+Where:
+
+- WL = Calculated water level (%)
+- d = Measured distance (cm)
+- 22.16 = Empty reference distance (cm)
+- 5.90 = Full reference distance (cm)
+- 16.26 = Calibrated distance span (cm)
+
+For valid distance measurements, the
+calculated water level is constrained
+to a range of 0% to 100%.
 
 The calculated percentage represents
 the calibrated water height range
 rather than a direct measurement
 of the container's total water volume.
+
+Detailed distance comparison results
+are documented in
+[sensor-accuracy-testing.md](sensor-accuracy-testing.md).
 
 ---
 
@@ -471,21 +491,33 @@ individual trial flow rates.
 
 ### 12.2 Pulses per Liter Calculation
 
-Mean Pulses per Liter =
+```text
+PPL = (454 + 470 + 465) / 3
 
-(454 + 470 + 465) / 3
+PPL = 463 pulses/L
+```
 
-Mean Pulses per Liter = 463
+Where:
+
+- PPL = Mean pulses per liter
+- 454, 470, and 465 = Recorded pulse counts
+- 3 = Number of calibration trials
 
 ### 12.3 Calibration Factor Calculation
 
-Calibration Factor =
+```text
+K = PPL / 60
 
-Mean Pulses per Liter / 60
+K = 463 / 60
 
-Calibration Factor = 463 / 60
+K = 7.7167 Hz per (L/min)
+```
 
-Calibration Factor = 7.7167
+Where:
+
+- K = Flow sensor calibration factor
+- PPL = Mean pulses per liter
+- 60 = Number of seconds per minute
 
 ### 12.4 Calibration Outcome
 
@@ -536,14 +568,25 @@ recorded during prototype operation.
 
 ### 13.2 Mean Flow Rate Calculation
 
-Mean Flow Rate =
+```text
+Mean = Sum of Flow Rate Readings / Number of Readings
 
-(2.59 + 2.46 + 2.46 + 2.59 +
-2.59 + 2.46 + 2.46 + 2.46) / 8
+Mean = (2.59 + 2.46 + 2.46 + 2.59
+      + 2.59 + 2.46 + 2.46 + 2.46) / 8
 
-Mean Flow Rate = 2.50875 L/min
+Mean = 20.07 / 8
 
-Rounded Mean Flow Rate = 2.51 L/min
+Mean = 2.50875 L/min
+
+Rounded Mean = 2.51 L/min
+```
+
+The calculated mean represents the
+average of the eight recorded
+flow rate measurements.
+
+It does not represent an independently
+verified reference flow rate.
 
 ### 13.3 Testing Interpretation
 
@@ -650,18 +693,27 @@ and GPIO27 for the water flow input.
 
 ### 15.4 Testing Status
 
-Functional operation: Observed
+Status: PARTIALLY VERIFIED
 
-Independent electrical verification:
-Additional documentation required.
+Functional sensor signal detection
+was successfully demonstrated after
+electrical connection improvements
+and logic level converter integration.
 
-Complete input and output waveform
-measurements were not recorded.
+However, complete input and output
+voltage measurements and signal
+waveform verification were not
+documented.
 
 The exact physical converter channel
 assignments and ultrasonic echo
-conditioning connections should
-be verified against the final assembly.
+conditioning connections require
+additional verification against
+the final hardware assembly.
+
+Successful functional operation
+does not independently establish
+complete electrical verification.
 
 ---
 
@@ -777,35 +829,39 @@ not established by this startup record.
 
 | Test ID | Test Description | Recorded Result | Status |
 |---|---|---|---|
-| HW-01 | ESP32 power verification | Device powered on | PASS |
+| HW-01 | ESP32 power verification | Device successfully powered on | PASS |
 | HW-02 | Firmware compilation | Compilation completed successfully | PASS |
 | HW-03 | Firmware uploading | Firmware uploaded successfully | PASS |
-| HW-04 | Serial communication | Readable sensor and system output | PASS |
+| HW-04 | Serial communication | Readable sensor and system output displayed | PASS |
 | HW-05 | Ultrasonic sensor operation | Distance and water level readings obtained | PASS |
 | HW-06 | Water flow sensor operation | Flow pulses and calculated readings obtained | PASS |
-| HW-07 | Logic level converter verification | Functional signal detection observed; complete voltage verification not recorded | PENDING |
-| HW-08 | Electrical connection verification | Functional connections established; final inspection record incomplete | PENDING |
+| HW-07 | Logic level converter verification | Functional signal detection demonstrated; complete electrical verification unavailable | PARTIALLY VERIFIED |
+| HW-08 | Electrical connection verification | Functional connections established; final inspection record incomplete | PARTIALLY VERIFIED |
 | HW-09 | Independent power operation | Monitoring continued using USB charger | PASS |
-| HW-10 | Hose and fitting inspection | Formal leakage inspection record unavailable | PENDING |
+| HW-10 | Hose and fitting inspection | Formal leakage inspection not documented | NOT VERIFIED |
 
 ### 18.1 Testing Status Summary
 
-| Status | Number of Tests |
+| Status | Number of Test Cases |
 |---|---:|
 | Total Listed Hardware Test Cases | 10 |
-| Recorded Functional Passes | 7 |
-| Recorded Failures in Final Summary | 0 |
-| Pending Complete Verification | 3 |
+| PASS | 7 |
+| PARTIALLY VERIFIED | 2 |
+| NOT VERIFIED | 1 |
+| Recorded Final FAIL | 0 |
 
-The summary distinguishes recorded
-functional results from tests
-requiring additional evidence.
+The summary distinguishes demonstrated
+hardware functionality from activities
+requiring additional verification.
 
 Earlier development failures are
 documented in the issue records.
 
-The absence of a recorded final
-failure does not establish that
+Unverified test cases do not
+necessarily indicate hardware failure.
+
+The absence of recorded final
+failures does not establish that
 the prototype is free from defects.
 
 No overall hardware accuracy
@@ -928,6 +984,11 @@ and supporting evidence.
 - [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
 - [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
 - [System Integration](../04-technical-implementation/system-integration.md)
+- [Sensor Accuracy Testing](sensor-accuracy-testing.md)
+- [Software Testing Results](software-testing-results.md)
+- [Integration Testing Results](integration-testing-results.md)
+- [Connectivity and Reliability Testing](connectivity-and-reliability-testing.md)
+
 
 ---
 
