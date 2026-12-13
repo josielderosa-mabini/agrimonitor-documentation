@@ -479,17 +479,29 @@ The transmitted information includes:
 | Data Field | Description | Unit |
 |---|---|---|
 | distance | Ultrasonic distance measurement | cm |
-| waterLevel | Calculated water level | % |
-| flowRate | Current water flow rate | L/min |
-| totalWater | Accumulated water volume | L |
-| status | Current flow condition | Text |
-| lastUpdated | Firebase server timestamp | Milliseconds |
+| waterLevel | Calculated water level based on calibrated water height | % |
+| flowRate | Current detected water flow rate | L/min |
+| totalWater | Estimated accumulated water volume during the operating session | L |
+| status | Current detected flow condition | Text |
+| lastUpdated | Firebase server-generated timestamp | Milliseconds since Unix epoch |
 
 The monitoring data is represented
 using a structured JSON format.
 
 The ESP32 updates the primary
 sensorData node in Firebase.
+
+Invalid ultrasonic measurements
+are represented as null in the
+transmitted payload.
+
+Firebase may remove fields assigned
+null values.
+
+Each successful upload replaces
+the previous monitoring record
+rather than creating a permanent
+historical measurement record.
 
 ---
 
@@ -504,14 +516,7 @@ sensorData node in Firebase.
 | Configuration Portal Timeout | 180 seconds |
 | NTP Synchronization Timeout | 60 seconds |
 
-The firmware defines the Firebase
-upload interval as:
-
-```cpp
-const unsigned long firebaseInterval = 5000;
-```
-
-Sensor measurements are processed
+Sensor measurements are scheduled
 approximately every second.
 
 The ESP32 attempts to transmit
@@ -519,12 +524,36 @@ the latest available measurements
 approximately every five seconds.
 
 Actual communication timing may
-vary depending on network conditions,
-authentication readiness, and
-pending database operations.
+vary depending on:
+
+- Wireless network availability.
+- Internet connection stability.
+- Firebase authentication readiness.
+- Database operation status.
+- Pending upload requests.
+- Communication delays.
+
+### 14.1 Communication Timing Verification
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Sensor measurement interval | Configured at 1 second | Configured |
+| Firebase transmission interval | Configured at 5 seconds | Configured |
+| Successful cloud transmission | Firebase uploads demonstrated | PASS |
+| Dashboard synchronization | Monitoring information displayed | PASS |
+| Actual transmission interval | Formal timing measurements unavailable | NOT VERIFIED |
+| End-to-end latency | Formal measurements unavailable | NOT VERIFIED |
+| Packet-loss measurement | Formal measurements unavailable | NOT VERIFIED |
+
+The configured communication intervals
+represent the intended firmware
+scheduling.
+
+They do not guarantee that every
+successful database update occurs
+exactly five seconds apart.
 
 ---
-
 ## 15. Communication Data Flow
 
 ```mermaid
@@ -616,6 +645,28 @@ in JSON format.
 The endpoint supports local
 monitoring and troubleshooting.
 
+The local HTTP endpoints:
+
+- Do not implement user authentication.
+- Do not use HTTPS encryption.
+- Permit cross-origin requests.
+- May be accessed by devices that
+  can reach the ESP32.
+
+The endpoints should only be
+used within a trusted local network.
+
+### Local Endpoint Verification
+
+| Endpoint | Recorded Result | Status |
+|---|---|---|
+| / | Device availability message successfully displayed during development | PASS |
+| /data | Endpoint implemented in firmware; complete verification unavailable | NOT VERIFIED |
+
+Direct public internet exposure
+of the local HTTP endpoints
+is not recommended.
+
 ### 16.5 Local Access Procedure
 
 1. Connect the ESP32 to a network.
@@ -649,9 +700,10 @@ a different wireless network.
 |---|---|---|
 | Communication Method | HTTP | HTTPS/TLS |
 | Data Source | ESP32 local server | Firebase Realtime Database |
-| Internet Required | Not inherently required | Yes |
+| Internet Required | Not inherently required for HTTP requests; current firmware requires internet during normal startup | Yes |
 | Network Requirement | Local network reachability | Internet connectivity |
 | Authentication | Not implemented on local endpoints | Firebase Authentication |
+| Encryption | Not implemented | HTTPS/TLS |
 | Remote Access | Limited to reachable local network | Available through authorized internet access |
 | Primary Purpose | Device verification and troubleshooting | Web-based monitoring |
 
@@ -660,12 +712,23 @@ provide the same authentication
 and encryption protections as
 Firebase cloud communication.
 
-They should only be accessed
-within a trusted local network.
+Although local HTTP communication
+does not inherently require internet
+access, the current firmware performs
+network time synchronization during
+startup before initializing its
+monitoring services.
 
-The local endpoints must not be
-directly exposed to the public
-internet.
+Complete offline startup operation
+is therefore not supported by the
+current firmware configuration.
+
+The local endpoints should only
+be accessed within a trusted
+local network.
+
+Direct public internet exposure
+and port forwarding are not recommended.
 
 ---
 
@@ -757,6 +820,23 @@ This timestamp supports the
 identification of potentially
 outdated monitoring information.
 
+The dashboard uses an approximately
+20-second data freshness threshold
+according to the documented
+system implementation.
+
+During connectivity testing,
+the dashboard displayed a
+disconnected status when device
+communication became unavailable.
+
+The status changed without requiring
+a manual browser refresh.
+
+However, the actual disconnection
+detection duration was not
+formally measured.
+
 ### 20.4 Connection Recovery
 
 When network connectivity and
@@ -764,9 +844,24 @@ Firebase readiness are restored,
 the ESP32 can resume transmission
 of the latest available readings.
 
+During prototype testing,
+monitoring resumed after
+connectivity was restored.
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Network interruption detection | Disconnected status displayed | PASS |
+| Dashboard status update | Status changed without manual refresh | PASS |
+| Network recovery | Monitoring resumed after reconnection | PASS |
+| Data freshness threshold | Approximately 20 seconds as documented | Configured |
+| Actual disconnection detection duration | Formal timing measurements unavailable | NOT VERIFIED |
+| Actual reconnection duration | Formal timing measurements unavailable | NOT VERIFIED |
+| Recovery of every missed measurement | Not implemented | NOT APPLICABLE |
+
 The current firmware does not
 include permanent offline buffering
-for every missed measurement.
+or automatic retransmission of
+every missed measurement.
 
 Automatic reconnection does not
 guarantee recovery under every
@@ -846,32 +941,90 @@ device configuration values.
 
 ---
 
-## 23. Communication Testing Requirements
+## 23. Communication Testing and Verification Results
 
-| Test | Expected Result |
+| Test ID | Communication Test | Recorded Result | Status |
+|---|---|---|---|
+| COM-01 | Wi-Fi connection | Successful wireless network connection demonstrated | PASS |
+| COM-02 | WiFiManager portal | Configuration mechanism implemented; complete functional testing unavailable | NOT VERIFIED |
+| COM-03 | Saved network connection | Saved credential mechanism implemented; dedicated verification unavailable | NOT VERIFIED |
+| COM-04 | Mobile hotspot connection | Mobile hotspot connectivity demonstrated | PASS |
+| COM-05 | NTP synchronization | Successful system time synchronization recorded | PASS |
+| COM-06 | TLS communication | Normal secure Firebase connection demonstrated | PASS |
+| COM-07 | Firebase authentication | Successful authenticated device connection recorded | PASS |
+| COM-08 | Database transmission | Sensor data successfully uploaded | PASS |
+| COM-09 | Upload interval | Five-second interval configured; actual timing not formally measured | NOT VERIFIED |
+| COM-10 | Local root endpoint | Device availability message successfully displayed during development | PASS |
+| COM-11 | Local data endpoint | Endpoint implemented; complete verification unavailable | NOT VERIFIED |
+| COM-12 | Remote dashboard access | Monitoring through separate networks demonstrated | PASS |
+| COM-13 | Network interruption | Dashboard displayed disconnected status | PASS |
+| COM-14 | Network recovery | Monitoring resumed after connectivity restoration | PASS |
+| COM-15 | Independent power operation | Communication continued using USB charger without laptop connection | PASS |
+
+### 23.1 Communication Testing Status Summary
+
+| Status | Number of Test Cases |
+|---|---:|
+| Total Listed Communication Test Cases | 15 |
+| PASS | 11 |
+| NOT VERIFIED | 4 |
+| Recorded Final FAIL | 0 |
+
+The recorded results demonstrate
+functional communication between
+the ESP32, Firebase services,
+and the AgriMonitor web application.
+
+The classifications are based on
+available development and system
+implementation records.
+
+The PASS classification for TLS
+communication applies only to
+demonstrated normal secure operation.
+
+It does not establish complete
+certificate verification testing
+or comprehensive communication security.
+
+The absence of recorded final
+failures does not establish that
+the communication implementation
+is free from defects.
+
+### 23.2 Additional Communication Verification
+
+| Evaluation | Status |
 |---|---|
-| Wi-Fi Connection | ESP32 connects to a compatible wireless network |
-| WiFiManager Portal | Configuration portal becomes available when required |
-| Saved Network Connection | ESP32 attempts to reconnect using saved credentials |
-| Mobile Hotspot Connection | ESP32 connects to a compatible hotspot |
-| NTP Synchronization | Valid system time is obtained |
-| TLS Communication | Secure Firebase connection is established |
-| Firebase Authentication | Authorized device authentication succeeds |
-| Database Transmission | Latest sensorData record is updated |
-| Upload Interval | Upload attempts follow the configured five-second interval |
-| Local Root Endpoint | Device availability message is displayed |
-| Local Data Endpoint | Current sensor information is returned |
-| Remote Dashboard Access | Authorized monitoring data is accessible through the internet |
-| Network Interruption | Cloud uploads are deferred when connectivity is unavailable |
-| Network Recovery | Uploads resume when required communication conditions are restored |
-| Independent Power Operation | Device communicates without a continuous laptop connection |
+| Residential Wi-Fi operation | PASS |
+| Mobile hotspot operation | PASS |
+| Separate-network remote monitoring | PASS |
+| Dashboard connection status changes | PASS |
+| Normal secure cloud communication | PASS |
+| Comprehensive communication security | PARTIALLY VERIFIED |
+| Negative TLS certificate testing | NOT VERIFIED |
+| Actual disconnection detection duration | NOT VERIFIED |
+| Actual network recovery duration | NOT VERIFIED |
+| End-to-end latency measurement | NOT VERIFIED |
+| Packet-loss measurement | NOT VERIFIED |
+| Transmission success rate | NOT VERIFIED |
+| Long-duration communication reliability | NOT VERIFIED |
+| Agricultural field network coverage | NOT VERIFIED |
+| Cellular communication | Not implemented |
+| LoRa communication | Not implemented |
 
-The table describes verification
-requirements and expected outcomes.
+These observations overlap with
+firmware, database, software,
+integration, and connectivity
+testing records.
 
-Actual test results and supporting
-evidence are documented separately
-in the testing and evaluation records.
+They must not be counted as
+additional independent experiments.
+
+The recorded classifications do
+not represent an overall network
+reliability or communication
+accuracy percentage.
 
 ---
 
@@ -898,30 +1051,74 @@ in the testing and evaluation records.
 The current communication implementation
 has the following limitations:
 
-- Requires a compatible Wi-Fi network.
+- Requires a compatible 2.4 GHz
+  Wi-Fi network.
+
 - Requires internet access for
   cloud-based monitoring.
+
+- Requires network time synchronization
+  during normal firmware startup.
+
 - Depends on Firebase service availability.
-- Wireless coverage may affect
-  communication reliability.
-- Actual transmission timing may
-  vary under different network conditions.
+
+- Wireless coverage and signal strength
+  may affect communication reliability.
+
+- Actual transmission timing may vary
+  under different network conditions.
+
 - Does not include cellular communication.
+
 - Does not include LoRa communication.
+
 - Does not include permanent offline
   measurement buffering.
-- Local HTTP endpoints are not authenticated.
+
+- Does not automatically recover every
+  missed measurement after interruption.
+
+- Local HTTP endpoints do not implement
+  authentication or HTTPS encryption.
+
+- Complete local sensor data endpoint
+  verification was not documented.
+
+- Actual database transmission intervals
+  were not formally measured.
+
+- Formal end-to-end latency and
+  packet-loss measurements were
+  not established.
+
+- Actual disconnection detection
+  and network recovery durations
+  were not formally measured.
+
+- Negative TLS certificate testing
+  was not independently documented.
+
+- Comprehensive communication security
+  verification remains incomplete.
+
+- Long-duration communication reliability
+  was not formally evaluated.
+
+- Actual agricultural field network
+  coverage remains unverified.
+
 - Does not guarantee uninterrupted
   remote monitoring.
-- Actual farm network coverage
-  remains unverified.
 
 The current communication architecture
 is intended for a controlled
 small-scale irrigation prototype.
 
----
+The available functional results
+must be interpreted within these
+implementation and testing limitations.
 
+---
 ## 26. Future Communication Enhancements
 
 Possible future improvements include:
@@ -956,6 +1153,13 @@ current prototype.
 - [Wi-Fi Configuration Guide](https://github.com/josielderosa-mabini/agrimonitor/blob/main/setup/wifi-configuration.md)
 - [AgriMonitor System Repository](https://github.com/josielderosa-mabini/agrimonitor)
 - [Live Web Application](https://josielderosa-mabini.github.io/agrimonitor/index.html)
+- [System Integration](system-integration.md)
+- [Security Implementation](security-implementation.md)
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
 
 ---
 
