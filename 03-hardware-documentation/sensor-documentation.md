@@ -96,67 +96,202 @@ the following process:
 
 ### 3.5 Distance Measurement Formula
 
-The general ultrasonic distance formula is:
+The ultrasonic distance is calculated
+using the measured echo duration.
 
-Distance (cm) = (Echo Duration x 0.0343) / 2
+```text
+d = (t x 0.0343) / 2
+```
 
 Where:
 
-- Echo Duration is measured in microseconds.
-- 0.0343 cm per microsecond represents the
-  approximate speed of sound at room temperature.
-- Division by two accounts for the travel
-  of sound toward the surface and back.
+- d = Measured distance in centimeters.
+- t = Echo duration in microseconds.
+- 0.0343 = Approximate speed of sound
+  in centimeters per microsecond.
+
+Division by two accounts for
+the round-trip travel of the
+ultrasonic sound wave.
+
+The firmware uses a configured
+echo measurement timeout of
+30,000 microseconds.
+
+The accepted ultrasonic distance
+range is 2 cm to 400 cm.
+
+Actual measurement performance
+may be affected by temperature,
+sensor positioning, surface
+movement, and environmental
+conditions.
+
+---
 
 ### 3.6 Water Level Calibration
 
-The following calibration values are used
-in the AgriMonitor firmware:
+The following calibration parameters
+are configured in the AgriMonitor
+firmware:
 
 | Calibration Parameter | Value |
 |---|---:|
-| Empty Distance | 22.16 cm |
-| Full Distance | 5.90 cm |
-| Calibrated Measurement Range | 16.26 cm |
+| Empty Reference Distance | 22.16 cm |
+| Full Reference Distance | 5.90 cm |
+| Calibrated Distance Span | 16.26 cm |
 
-These values represent the reference distances
-used to calculate the water level percentage
-of the prototype container.
+The calibrated distance span
+is calculated as follows:
+
+```text
+DS = DE - DF
+
+DS = 22.16 - 5.90
+
+DS = 16.26 cm
+```
+
+Where:
+
+- DS = Calibrated distance span.
+- DE = Empty reference distance.
+- DF = Full reference distance.
+
+These parameters represent
+the configured reference
+distances of the prototype
+water container.
+
+The calibrated distance span
+does not necessarily represent
+the complete physical height
+of the container.
+
+The calibration parameters
+must be reviewed whenever
+the sensor position or
+container configuration changes.
+
+Detailed raw measurements used
+to establish the original
+ultrasonic reference distances
+are unavailable.
+
+Subsequent ultrasonic distance
+comparison results are documented
+in the Sensor Accuracy Testing
+document.
+
+---
 
 ### 3.7 Water Level Percentage Formula
 
-Water Level (%) =
+The ESP32 calculates the relative
+water level using the configured
+reference distances.
 
-((Empty Distance - Measured Distance) /
-(Empty Distance - Full Distance)) x 100
+```text
+WL = ((DE - d) / (DE - DF)) x 100
+```
 
-The calculated percentage is limited to
-a range of 0% to 100%.
+Where:
 
-| Water Level | Interpretation |
-|---|---|
-| 0% | Calibrated empty level |
-| 1-99% | Intermediate water level |
-| 100% | Calibrated full level |
+- WL = Calculated water level percentage.
+- DE = Empty reference distance.
+- DF = Full reference distance.
+- d = Measured ultrasonic distance.
 
-The percentage represents the relative water
-height within the calibrated measurement range.
+Using the configured calibration
+parameters:
 
-It does not necessarily represent the exact
-percentage of water volume in the container.
+```text
+WL = ((22.16 - d) / 16.26) x 100
+```
+
+Valid calculated values are
+limited to the range of
+0% to 100%.
+
+#### Illustrative Water Level Values
+
+| Reference Distance | Calculated Water Level |
+|---|---:|
+| 22.160 cm | 0% |
+| 18.095 cm | 25% |
+| 14.030 cm | 50% |
+| 9.965 cm | 75% |
+| 5.900 cm | 100% |
+
+The values in the table
+represent theoretical calculations
+based on the configured
+reference distances.
+
+They do not represent additional
+physical testing trials.
+
+The calculated percentage
+represents relative water height
+within the calibrated range.
+
+It does not necessarily
+represent the percentage
+of total water volume
+in the container.
+
+Independent water level percentage
+accuracy has not been established.
+
+---
 
 ### 3.8 Invalid Measurements
 
-Measurements may be considered invalid when:
+Ultrasonic measurements may
+be considered invalid when:
 
 - No echo signal is received.
 - The echo measurement times out.
-- The measured distance is outside the
-  accepted sensor range.
-- An obstruction interferes with the signal.
+- The measured distance is below 2 cm.
+- The measured distance exceeds 400 cm.
 
-Invalid readings should not be interpreted
-as an actual empty water container.
+Obstructions, unstable mounting,
+and excessive water surface
+movement may also produce
+incorrect measurements.
+
+An incorrect measurement may
+still fall within the accepted
+distance range.
+
+Invalid ultrasonic measurements
+are represented as unavailable
+by the firmware.
+
+The Firebase payload may contain
+null distance and water level
+values when ultrasonic measurements
+are invalid.
+
+Firebase Realtime Database
+may remove fields assigned
+null values.
+
+Missing or unavailable readings
+must not be interpreted as
+a valid zero water level.
+
+A valid distance outside the
+calibrated container range
+may produce a calculated
+percentage limited to 0%
+or 100%.
+
+Complete end-to-end invalid
+measurement handling remains
+NOT VERIFIED.
+
+---
 
 ### 3.9 Installation Requirements
 
@@ -242,57 +377,211 @@ the following process:
 
 ### 4.5 Flow Rate Calibration
 
-The AgriMonitor firmware uses the following
-calibration parameters:
+#### 4.5.1 Calibration Parameters
 
 | Calibration Parameter | Value |
 |---|---:|
-| Nominal Calibration Factor | 7.5 |
-| Updated Calibration Factor | 7.7167 |
+| Nominal Calibration Factor | 7.5 Hz per (L/min) |
+| Updated Calibration Factor | 7.7167 Hz per (L/min) |
 | Calibrated Pulses per Liter | 463.0 |
 | Flow Rate Unit | L/min |
-| Total Water Unit | L |
+| Accumulated Volume Unit | L |
 
-The updated calibration parameters are used
-to estimate water flow and accumulated volume
-based on the prototype calibration procedure.
+The updated calibration parameters
+were obtained through three
+recorded one-liter calibration
+trials.
+
+#### 4.5.2 Recorded Calibration Results
+
+| Trial | Reference Volume | Recorded Pulses | Duration | Reference Flow Rate | Calibration Factor |
+|---|---:|---:|---:|---:|---:|
+| 1 | 1.000 L | 454 | 59.22 s | 1.01 L/min | 7.5667 |
+| 2 | 1.000 L | 470 | 38.97 s | 1.54 L/min | 7.8333 |
+| 3 | 1.000 L | 465 | 47.22 s | 1.27 L/min | 7.7500 |
+| Average | 1.000 L | 463 | 48.47 s | 1.27 L/min | 7.7167 |
+
+#### 4.5.3 Average Pulses per Liter
+
+```text
+PPL = (454 + 470 + 465) / 3
+
+PPL = 463 pulses/L
+```
+
+#### 4.5.4 Updated Calibration Factor
+
+```text
+K = PPL / 60
+
+K = 463 / 60
+
+K = 7.7167
+```
+
+Where:
+
+- PPL = Average pulses per liter.
+- K = Flow rate calibration factor.
+- 60 = Number of seconds per minute.
+
+#### 4.5.5 Calibration Interpretation
+
+The updated calibration factor
+and pulses-per-liter parameter
+are incorporated into the
+ESP32 firmware.
+
+These parameters are used
+to estimate water flow rate
+and accumulated water volume.
+
+The calibration trials establish
+the configured measurement
+parameters for the prototype.
+
+They do not independently
+establish flow rate accuracy
+across the complete operating
+range of the sensor.
+
+Calibration Status: COMPLETED
+
+---
 
 ### 4.6 Flow Rate Formula
 
-Pulse Frequency (Hz) = Pulse Count / Elapsed Time (s)
+#### Pulse Frequency Calculation
 
-Flow Rate (L/min) = Pulse Frequency / 7.7167
+```text
+f = P / t
+```
 
-Example:
+Where:
 
-If the sensor produces 35 pulses within
-one second:
+- f = Pulse frequency in Hz.
+- P = Number of detected pulses.
+- t = Elapsed measurement time in seconds.
 
-Flow Rate = 35 / 7.7167
+#### Flow Rate Calculation
 
-Flow Rate = approximately 4.54 L/min
+```text
+Q = f / K
+```
 
-This example illustrates the calculation
-and does not represent a separate test result.
+Using the configured calibration
+factor:
+
+```text
+Q = f / 7.7167
+```
+
+Where:
+
+- Q = Calculated flow rate in L/min.
+- f = Pulse frequency in Hz.
+- K = Configured calibration factor.
+
+#### Illustrative Calculation
+
+Assume that the sensor produces
+35 pulses within one second.
+
+```text
+f = 35 / 1
+
+f = 35 Hz
+
+Q = 35 / 7.7167
+
+Q = approximately 4.54 L/min
+```
+
+This example illustrates the
+calculation method and does
+not represent an additional
+physical testing result.
+
+Functional flow rate calculation
+was demonstrated during prototype
+testing.
+
+Independent flow rate accuracy
+remains NOT VERIFIED.
+
+---
 
 ### 4.7 Total Water Volume Formula
 
-Total Water Volume (L) = Total Pulses / 463.0
+The ESP32 estimates accumulated
+water volume using the total
+number of detected pulses.
 
-Example:
+```text
+V = PT / PPL
+```
 
-If the accumulated pulse count is 463:
+Using the configured pulses-per-liter
+parameter:
 
-Total Water Volume = 463 / 463.0
+```text
+V = PT / 463.0
+```
 
-Total Water Volume = 1.00 L
+Where:
 
-The accumulated water volume represents
-the estimated amount of water that passed
-through the sensor during the monitoring session.
+- V = Estimated accumulated water volume in liters.
+- PT = Total accumulated pulse count.
+- PPL = Calibrated pulses per liter.
 
-The accumulated value resets when the
-ESP32 restarts.
+#### Illustrative Calculation
+
+If the accumulated pulse count
+is 463:
+
+```text
+V = 463 / 463.0
+
+V = 1.00 L
+```
+
+This example illustrates the
+configured calculation method.
+
+#### Recorded Volume Comparison Results
+
+| Evaluation | Recorded Result |
+|---|---:|
+| Number of Reference Volume Trials | 5 |
+| Total Reference Volume | 3.000 L |
+| Total Measured Volume | 2.724 L |
+| Total Absolute Volume Difference | 0.276 L |
+| Mean Measurement Agreement | 90.86% |
+| Mean Absolute Percentage Error | 9.14% |
+| Aggregate Volume Error | 9.20% |
+
+The recorded results demonstrate
+functional accumulated water
+volume measurement.
+
+The accumulated water volume
+represents the estimated amount
+of water passing through the
+sensor during the current
+ESP32 operating session.
+
+The accumulated value resets
+when the ESP32 restarts.
+
+The volume comparison results
+must not be interpreted as
+independently established flow
+rate accuracy in liters
+per minute.
+
+Volume Comparison Status: COMPLETED
+
+---
 
 ### 4.8 Flow Status
 
@@ -331,23 +620,66 @@ failure or irrigation system malfunction.
 
 ## 5. Logic Level Converter
 
-A four-channel logic level converter is used
-to provide voltage compatibility between
-the sensors and the ESP32 microcontroller.
+### 5.1 Converter Configuration
+
+A four-channel HV/LV logic
+level converter is used
+to provide signal voltage
+compatibility between the
+sensors and ESP32.
 
 | Converter Connection | Voltage or Function |
 |---|---|
-| HV | 5V |
-| LV | 3.3V |
+| HV | 5V reference |
+| LV | 3.3V reference |
 | GND | Common ground |
 | High-Voltage Signal Side | Sensor output signals |
 | Low-Voltage Signal Side | ESP32 input signals |
 
-The ultrasonic echo signal and water flow
-pulse signal use separate conversion channels.
+### 5.2 Signal Integration
 
-The converter helps protect the ESP32
-from incompatible signal voltage levels.
+| Sensor Signal | ESP32 Connection |
+|---|---|
+| HC-SR04 ECHO | GPIO26 through voltage conversion |
+| YF-S201 Pulse Signal | GPIO27 through voltage conversion |
+
+The ultrasonic echo and water
+flow pulse signals use separate
+conversion channels.
+
+The converter helps prevent
+incompatible signal voltage
+levels from reaching the
+ESP32 input pins.
+
+### 5.3 Verification Status
+
+| Evaluation | Status |
+|---|---|
+| Converter Integration | PASS |
+| Functional Ultrasonic Signal Detection | PASS |
+| Functional Flow Pulse Detection | PASS |
+| 3.3V Reference Supply Verification | PASS |
+| Complete Signal Voltage Verification | NOT VERIFIED |
+| Signal Waveform Verification | NOT VERIFIED |
+
+Functional sensor readings were
+observed after integrating the
+required signal connections.
+
+However, complete electrical
+signal characteristics were
+not formally measured.
+
+Exact converter channel assignments
+and physical breadboard row
+positions were not separately
+recorded.
+
+Overall Signal Voltage
+Compatibility Verification:
+
+PARTIALLY VERIFIED
 
 ---
 
@@ -382,62 +714,297 @@ The ESP32 performs the following operations:
 
 ## 8. Measurement and Transmission Intervals
 
-| Operation | Interval |
+### 8.1 Configured Timing Parameters
+
+| Operation | Configured Behavior |
 |---|---|
-| Sensor Measurement | 1 second |
-| Firebase Data Transmission | 5 seconds |
+| Sensor Measurement | 1-second configured interval |
+| Sensor Data Processing | 1-second configured interval |
+| Firebase Data Transmission | 5-second configured interval |
+| Dashboard Update | Based on available database changes |
 
-Sensor measurements are processed locally
-by the ESP32 before being transmitted
-to the cloud database.
+Sensor measurements are processed
+locally by the ESP32 before
+being transmitted to Firebase.
 
-Actual transmission timing may be affected
-by network availability, authentication,
-and connection conditions.
+Firebase upload attempts are
+scheduled approximately every
+five seconds when the required
+network, authentication, reading
+availability, and database
+operation conditions are satisfied.
+
+### 8.2 Timing Verification
+
+| Evaluation | Status |
+|---|---|
+| Functional Sensor Measurement | PASS |
+| Functional Sensor Processing | PASS |
+| Successful Firebase Transmission | PASS |
+| Dashboard Monitoring Updates | PASS |
+| Exact Sensor Measurement Interval | NOT VERIFIED |
+| Exact Firebase Upload Interval | NOT VERIFIED |
+| End-to-End Communication Latency | NOT VERIFIED |
+
+The configured intervals represent
+firmware operating parameters
+rather than independently
+measured communication performance.
+
+Actual transmission timing may
+be affected by network conditions,
+authentication, database operations,
+and cloud service availability.
 
 ---
 
 ## 9. Sensor Data Output
 
-| Data Field | Description | Unit |
-|---|---|---|
-| distance | Distance from sensor to water surface | cm |
-| waterLevel | Calculated water level | % |
-| flowRate | Current water flow rate | L/min |
-| totalWater | Accumulated water volume | L |
-| status | Current flow condition | Text |
-| lastUpdated | Latest database update timestamp | Milliseconds |
+### 9.1 Monitoring Data Dictionary
 
-The processed sensor data is transmitted
-to the sensorData node of the Firebase
+| Data Field | Data Type | Description | Unit |
+|---|---|---|---|
+| distance | Number | Distance from sensor to water surface | cm |
+| waterLevel | Number | Calculated relative water height | % |
+| flowRate | Number | Calculated water flow rate | L/min |
+| totalWater | Number | Estimated accumulated session water volume | L |
+| status | String | FLOWING or NO FLOW | Text |
+| lastUpdated | Number | Firebase server-generated update timestamp | Milliseconds since Unix epoch |
+
+### 9.2 Data Transmission
+
+The processed sensor data
+is transmitted to the
+/sensorData node of Firebase
 Realtime Database.
+
+Each successful firmware upload
+replaces the previous monitoring
+record.
+
+The current database configuration
+maintains the latest available
+monitoring information rather
+than a permanent archive
+of every sensor reading.
+
+### 9.3 Measurement Availability
+
+Invalid ultrasonic measurements
+may produce null distance
+and water level values.
+
+Firebase may remove fields
+assigned null values.
+
+Unavailable readings must not
+be interpreted as valid
+zero measurements.
+
+### 9.4 Data Freshness
+
+The lastUpdated field represents
+the Firebase server-generated
+database update timestamp.
+
+It does not independently
+represent the original sensor
+measurement time.
+
+During communication interruptions,
+previously uploaded readings
+may remain available.
+
+The accumulated water volume
+resets when the ESP32 restarts.
+
+Permanent offline buffering
+and automatic retransmission
+of missed historical measurements
+are not implemented.
 
 ---
 
-## 10. Sensor Verification Procedures
+## 10. Sensor Verification Procedures and Results
 
-### 10.1 Ultrasonic Sensor Verification
+### 10.1 Ultrasonic Sensor Verification Procedures
 
-- Observe the readings at the calibrated empty level.
-- Observe the readings at the calibrated full level.
+- Observe readings at the calibrated empty level.
+- Observe readings at the calibrated full level.
 - Compare intermediate readings with reference distances.
 - Check the response when water is added or removed.
 - Observe measurement stability.
-- Check the handling of invalid readings.
+- Check invalid measurement handling.
 
-### 10.2 Water Flow Sensor Verification
+### 10.2 Water Flow Sensor Verification Procedures
 
-- Observe the sensor readings without water flow.
+- Observe readings without water flow.
 - Allow water to pass through the sensor.
 - Check whether electrical pulses are detected.
-- Compare the measured volume with a reference container.
-- Observe the readings at different flow rates.
-- Verify the accumulated water volume.
+- Compare measured volume with a reference container.
+- Observe readings at different flow rates.
+- Verify accumulated water volume.
 - Check the status when water flow stops.
 
-Actual test results and supporting evidence
-are documented separately in the testing
-and evaluation records.
+### 10.3 Recorded Ultrasonic Distance Comparison
+
+| Trial | Reference Distance | Mean Measured Distance | Measurement Agreement |
+|---|---:|---:|---:|
+| 1 | 15.00 cm | 15.378 cm | 97.48% |
+| 2 | 12.00 cm | 12.293 cm | 97.56% |
+| 3 | 9.70 cm | 9.210 cm | 94.95% |
+| 4 | 19.00 cm | 19.267 cm | 98.60% |
+| 5 | 3.90 cm | 3.297 cm | 84.53% |
+| 6 | 6.00 cm | 5.907 cm | 98.44% |
+
+| Evaluation | Recorded Result |
+|---|---:|
+| Total Distance Comparison Trials | 6 |
+| Mean Measurement Agreement | 95.26% |
+| Mean Absolute Percentage Error | 4.74% |
+| Trials Within Calibrated Distance Range | 5 |
+| Within-Range Mean Measurement Agreement | 97.40% |
+| Within-Range Mean Absolute Percentage Error | 2.60% |
+
+Trial 5 was conducted outside
+the configured container
+calibration range of 5.90 cm
+to 22.16 cm.
+
+The trial is retained in
+the complete measurement
+comparison results.
+
+The recorded agreement values
+represent ultrasonic distance
+measurement comparisons.
+
+They do not independently
+establish water level percentage
+accuracy.
+
+### 10.4 Recorded Water Volume Comparison
+
+| Trial | Reference Volume | Measured Volume | Absolute Error | Measurement Agreement |
+|---|---:|---:|---:|---:|
+| 1 | 500 mL | 438 mL | 62 mL | 87.60% |
+| 2 | 500 mL | 467 mL | 33 mL | 93.40% |
+| 3 | 500 mL | 460 mL | 40 mL | 92.00% |
+| 4 | 500 mL | 454 mL | 46 mL | 90.80% |
+| 5 | 1000 mL | 905 mL | 95 mL | 90.50% |
+| Total | 3000 mL | 2724 mL | 276 mL | - |
+
+| Evaluation | Recorded Result |
+|---|---:|
+| Total Reference Volume | 3.000 L |
+| Total Measured Volume | 2.724 L |
+| Mean Measurement Agreement | 90.86% |
+| Mean Absolute Percentage Error | 9.14% |
+| Mean Absolute Volume Error | 55.2 mL |
+| Aggregate Volume Error | 9.20% |
+| Aggregate Volume Agreement | 90.80% |
+
+The water flow sensor
+under-recorded the reference
+volume in all five trials.
+
+The recorded results establish
+a descriptive volume comparison
+under the documented testing
+conditions.
+
+Independent flow rate accuracy
+in liters per minute was
+not established.
+
+### 10.5 Recorded Functional Observations
+
+| Evaluation | Recorded Result |
+|---|---|
+| Water Level Change | 25.75% and 71.21% observed |
+| Functional Flow Rate | 2.46-2.59 L/min |
+| Mean of Eight Flow Readings | Approximately 2.51 L/min |
+| No-Flow Condition | 0.00 L/min |
+| Flow Status | NO FLOW when water movement stopped |
+| Accumulated Volume After Flow Stopped | Stable at 1.758 L during the recorded observation |
+| Low Water Level Warning | Displayed at 23.75% |
+| Firebase Data Transmission | Successful uploads demonstrated |
+| Independent Power Operation | Monitoring continued with laptop turned off |
+
+### 10.6 Sensor Verification Summary
+
+| Evaluation ID | Evaluation | Status |
+|---|---|---|
+| SEN-01 | Functional ultrasonic distance measurement | PASS |
+| SEN-02 | Water level calculation | PASS |
+| SEN-03 | Water level change detection | PASS |
+| SEN-04 | Functional flow pulse detection | PASS |
+| SEN-05 | Flow rate calculation | PASS |
+| SEN-06 | Accumulated water volume calculation | PASS |
+| SEN-07 | No-flow detection | PASS |
+| SEN-08 | Low water level warning | PASS |
+| SEN-09 | Firebase sensor data transmission | PASS |
+| SEN-10 | Ultrasonic distance comparison | COMPLETED |
+| SEN-11 | Water flow calibration | COMPLETED |
+| SEN-12 | Independent volume comparison | COMPLETED |
+| SEN-13 | Complete signal voltage verification | PARTIALLY VERIFIED |
+| SEN-14 | Independent water level percentage accuracy | NOT VERIFIED |
+| SEN-15 | Independent flow rate accuracy | NOT VERIFIED |
+| SEN-16 | Complete invalid measurement handling | NOT VERIFIED |
+| SEN-17 | Long-duration sensor reliability | NOT VERIFIED |
+
+### 10.7 Verification Status Distribution
+
+| Verification Status | Number of Listed Evaluations |
+|---|---:|
+| Total Listed Evaluations | 17 |
+| PASS | 9 |
+| COMPLETED | 3 |
+| PARTIALLY VERIFIED | 1 |
+| NOT VERIFIED | 4 |
+| Recorded Final FAIL | 0 |
+
+### 10.8 Verification Interpretation
+
+PASS indicates that the specified
+functional behavior was demonstrated.
+
+COMPLETED indicates that the
+measurement or calibration
+procedure was performed and
+recorded without an established
+formal acceptance tolerance.
+
+PARTIALLY VERIFIED indicates
+that some required behavior
+was demonstrated but complete
+verification remains unavailable.
+
+NOT VERIFIED indicates that
+sufficient testing evidence
+or measurements are unavailable.
+
+The listed evaluations summarize
+existing project observations
+and measurement records.
+
+They do not represent 17
+additional independent experiments.
+
+The reported measurement agreement
+values must not be combined
+into a single overall sensor
+or system accuracy rating.
+
+Overall Sensor Verification:
+
+PARTIALLY VERIFIED
+
+Detailed testing procedures,
+individual measurements, and
+supporting observations are
+maintained in the Testing
+and Evaluation documentation.
 
 ---
 
@@ -485,46 +1052,225 @@ sensor configuration.
 
 ## 14. System Limitations
 
-The sensor configuration is designed for
-a controlled small-scale irrigation
-monitoring prototype.
+### 14.1 Ultrasonic Measurement Limitations
 
-The system does not include:
+- The standard HC-SR04 is not waterproof.
+- Sensor positioning affects measurement performance.
+- Water surface movement may affect readings.
+- Temperature may influence ultrasonic measurements.
+- Obstructions may cause incorrect reflections.
+- Calibration depends on the container configuration.
+- Independent water level percentage accuracy was not established.
+- Complete invalid measurement handling remains unverified.
+
+### 14.2 Water Flow Measurement Limitations
+
+- Very low flow rates may not be detected accurately.
+- Air bubbles may affect rotor movement.
+- Debris may obstruct the internal rotor.
+- Water pressure and turbulence may affect measurements.
+- Measurement performance depends on calibration.
+- All five recorded volume comparison trials under-recorded the reference volume.
+- Independent flow rate accuracy was not established.
+- Accumulated water volume resets when the ESP32 restarts.
+
+### 14.3 Electrical and Hardware Limitations
+
+- Requires a stable electrical power supply.
+- Requires appropriate signal voltage conversion.
+- Complete signal voltage characteristics were not formally measured.
+- Signal waveform verification remains unavailable.
+- Actual electrical current consumption was not formally measured.
+- Backup power operation is not implemented.
+- Agricultural environmental durability was not formally evaluated.
+
+### 14.4 Communication and Data Limitations
+
+- Requires Wi-Fi and internet connectivity for cloud monitoring.
+- Depends on Firebase service availability.
+- Actual communication latency was not formally measured.
+- Exact sensor measurement and upload intervals were not independently established.
+- Permanent historical sensor storage is not implemented.
+- Permanent offline measurement buffering is not implemented.
+- Missed historical readings are not automatically retransmitted.
+
+### 14.5 Evaluation Limitations
+
+- Formal measurement acceptance tolerances were not established.
+- Certified measurement accuracy was not established.
+- Long-duration sensor reliability was not formally evaluated.
+- Complete agricultural field performance remains unverified.
+- Formal stakeholder evaluation results are unavailable.
+
+### 14.6 Operational Scope
+
+The current sensor configuration
+supports one water level
+monitoring point and one
+water flow monitoring point.
+
+The prototype does not include:
 
 - Automatic water pump control.
-- Automatic valve operation.
+- Automatic irrigation valve operation.
 - Multiple irrigation monitoring locations.
 - Soil moisture monitoring.
 - Automatic irrigation scheduling.
 
-The system provides monitoring information
-and web-based alerts to support manual
+The system provides monitoring
+information and web-based alerts
+to support manual irrigation
 decision-making.
+
+The recorded sensor results
+do not establish guaranteed
+measurement accuracy or
+uninterrupted operation under
+all agricultural conditions.
+
+Further technical verification
+and agricultural field testing
+are recommended.
 
 ---
 
 ## 15. Related Documentation
 
+### Project Documentation
+
+- [Project Overview](../01-project-documentation/project-overview.md)
+- [Project Objectives](../01-project-documentation/project-objectives.md)
+- [Scope and Limitations](../01-project-documentation/scope-and-limitations.md)
+- [IoT Technical Justification](../01-project-documentation/iot-technical-justification.md)
+
+### System Architecture
+
+- [System Architecture](../02-system-architecture/system-architecture.md)
+- [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
+- [Data Flow Diagram](../02-system-architecture/data-flow-diagram.md)
+- [System Process Flowchart](../02-system-architecture/system-process-flowchart.md)
+
+### Hardware Documentation
+
 - [Hardware Specifications](hardware-specifications.md)
 - [Bill of Materials](bill-of-materials.md)
-- [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
-- [System Architecture](../02-system-architecture/system-architecture.md)
-- [AgriMonitor System Repository](https://github.com/josielderosa-mabini/agrimonitor)
+- [Microcontroller Documentation](microcontroller-documentation.md)
+- [Sensor Calibration](sensor-calibration.md)
+
+### Technical Implementation
+
+- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
+- [Database Implementation](../04-technical-implementation/database-implementation.md)
+- [Web Application Implementation](../04-technical-implementation/web-application-implementation.md)
+- [Communication and Connectivity](../04-technical-implementation/communication-and-connectivity.md)
+- [System Integration](../04-technical-implementation/system-integration.md)
+
+### Testing and Evaluation
+
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+
+### System Repository
+
+https://github.com/josielderosa-mabini/agrimonitor
+
+### Deployed Web Application
+
+https://josielderosa-mabini.github.io/agrimonitor/index.html
 
 ---
 
 ## 16. Conclusion
 
-The HC-SR04 ultrasonic sensor and YF-S201
-water flow sensor serve as the primary
-measurement devices of AgriMonitor.
+The HC-SR04 ultrasonic sensor
+and YF-S201 water flow sensor
+serve as the primary measurement
+devices of AgriMonitor.
 
-Through sensor calibration, ESP32 data
-processing, Wi-Fi communication, and
-Firebase integration, the system provides
-water level and water flow information
-through a web-based monitoring dashboard.
+The sensors are integrated
+with the ESP32 microcontroller
+through the configured hardware
+connections and appropriate
+signal voltage conversion.
 
-Proper installation, calibration, and
-testing are necessary to maintain reliable
-sensor performance.
+The firmware processes ultrasonic
+distance measurements and water
+flow pulses to calculate
+relative water level, flow
+rate, accumulated water volume,
+and flow status.
+
+The processed information
+is transmitted to Firebase
+and presented through the
+AgriMonitor web application.
+
+The recorded ultrasonic distance
+comparison produced a mean
+measurement agreement of
+95.26% across six trials.
+
+The five trials within the
+calibrated container distance
+range produced a mean
+measurement agreement of
+97.40%.
+
+The independent water volume
+comparison produced a mean
+measurement agreement of
+90.86%, with a mean absolute
+percentage error of 9.14%.
+
+The water flow calibration
+established an average of
+463 pulses per liter and
+a configured calibration
+factor of 7.7167.
+
+The recorded functional tests
+demonstrate water level monitoring,
+water flow detection, accumulated
+volume calculation, no-flow
+detection, cloud data transmission,
+and low water level warning
+generation.
+
+The sensor verification summary
+contains 17 grouped evaluation
+entries.
+
+Nine evaluations were classified
+as PASS, three as COMPLETED,
+one as PARTIALLY VERIFIED,
+and four as NOT VERIFIED.
+
+These classifications summarize
+existing project records rather
+than additional independent
+experiments.
+
+Overall Sensor Verification Status:
+
+PARTIALLY VERIFIED
+
+Independent water level percentage
+accuracy, independent flow rate
+accuracy, complete invalid
+measurement handling, and
+long-duration sensor reliability
+require further evaluation.
+
+The developed sensor configuration
+demonstrates functional feasibility
+within the defined academic
+IoT prototype scope.
+
+Proper installation, calibration,
+maintenance, and additional
+testing are necessary before
+permanent agricultural deployment.
