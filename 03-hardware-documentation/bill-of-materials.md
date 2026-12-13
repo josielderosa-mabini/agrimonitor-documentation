@@ -54,7 +54,7 @@ hardware configuration and updated estimated costs.
 | 2 | HC-SR04 Ultrasonic Sensor | 1 | 100 |
 | 3 | YF-S201 Water Flow Sensor | 1 | 200 |
 | 4 | 4-Channel HV/LV Logic Level Converter | 1 | 150 |
-| 5 | Breadboard and Jumper Wires | 1 breadboards and 1 lot of wires | 200-400 |
+| 5 | Breadboard and Jumper Wires | 1 breadboard and 1 lot of wires | 200-400 |
 | 6 | USB Cable | 1 | 80 |
 | 7 | USB Power Adapter | 1 | 150 |
 | 8 | Water Container, PVC Hose, and Fittings | 1 set | 300-400 |
@@ -66,9 +66,13 @@ hardware configuration and additional materials
 required for prototype development, assembly,
 and presentation.
 
-The estimated amounts are subject to verification
-using actual purchase and expense records.
+These amounts represent planning estimates
+rather than verified purchase prices.
 
+Actual project expenses are documented
+separately in Section 11.
+
+---
 
 ## 5. Hardware Component Functions
 
@@ -106,16 +110,19 @@ the sensor outputs and ESP32 input pins.
 It reduces the risk of exposing the ESP32
 to incompatible signal voltage levels.
 
-### 5.5 Breadboards
+### 5.5 Breadboard
 
-Provide temporary electrical connections
+Provides temporary electrical connections
 for prototype development and hardware integration.
+
+The current AgriMonitor prototype uses
+one breadboard.
 
 ### 5.6 Jumper Wires
 
 Provide electrical connections between the
-microcontroller, sensors, breadboards, and
-logic level converter.
+ESP32 microcontroller, sensors, breadboard,
+and logic level converter.
 
 ### 5.7 USB Cable
 
@@ -180,14 +187,26 @@ expense records.
 | Water Level Sensor | Water level sensor, model initially unspecified | HC-SR04 ultrasonic sensor |
 | Water Flow Sensor | Compatible flow sensor | YF-S201 |
 | Signal Voltage Conversion | Subject to integration requirements | 4-channel logic level converter |
-| Breadboard | Prototype breadboard | Two breadboards |
-| Power Supply | USB cable or suitable power source | USB power adapter |
+| Breadboard | Prototype breadboard | One breadboard |
+| Power Supply | USB cable or suitable power source | 5V 2.4A USB power adapter |
 | Water Pathway | Compatible tubing and fittings | PVC transparent hose and fittings |
 | Water Container | Suitable water container | 5-liter prototype container |
+| Automatic Water Pump | Not included in the monitoring scope | Not implemented |
+| Automatic Valve Control | Not included in the monitoring scope | Not implemented |
 
 The hardware configuration was refined during
 development to address measurement, wiring,
 power supply, and integration requirements.
+
+The current prototype focuses on water level
+and flow monitoring rather than automatic
+irrigation control.
+
+The USB power adapter rating describes
+its labeled output capacity and does not
+represent measured system current consumption.
+
+---
 
 ## 8. Development Materials Not Included in Final Configuration
 
@@ -241,28 +260,46 @@ are not included in the hardware BOM.
 | Microcontroller | 350 |
 | Water Monitoring Sensors | 300 |
 | Signal Voltage Conversion | 150 |
-| Breadboards and Jumper Wires | 200-400 |
+| Breadboard and Jumper Wires | 200-400 |
 | USB Cable and Power Adapter | 230 |
 | Water Container, Hose, and Fittings | 300-400 |
 | Miscellaneous Prototype Materials | 800-1,000 |
 | **Minimum Estimated Cost** | **2,330** |
 | **Maximum Estimated Cost** | **2,830** |
-| **Average Estimated Cost** | **2,580** |
+| **Midpoint Estimated Cost** | **2,580** |
 
-The updated estimated project cost ranges from
-PHP 2,330 to PHP 2,830.
+### 10.1 Estimated Budget Calculation
 
-The updated budget exceeds the original preliminary
-budget of PHP 950 to PHP 2,200 due to additional
-hardware requirements and miscellaneous prototype
-materials.
+```text
+Minimum Estimated Cost
+= 350 + 300 + 150 + 200 + 230 + 300 + 800
+= PHP 2,330.00
 
-The revised estimate accounts for the current
-hardware configuration and supporting materials
-required for prototype development and presentation.
+Maximum Estimated Cost
+= 350 + 300 + 150 + 400 + 230 + 400 + 1,000
+= PHP 2,830.00
 
-The final actual project cost must be determined
-using verified purchase and expense records.
+Midpoint Estimated Cost
+= (2,330 + 2,830) / 2
+= PHP 2,580.00
+```
+
+The updated estimated project cost ranges
+from PHP 2,330 to PHP 2,830.
+
+The updated estimate exceeds the original
+preliminary budget of PHP 950 to PHP 2,200
+due to additional hardware requirements
+and miscellaneous prototype materials.
+
+The revised estimate accounts for the
+current hardware configuration and
+supporting development materials.
+
+Actual project expenses are documented
+separately in Section 11.
+
+---
 
 ## 11. Actual Project Expense Record
 
@@ -309,17 +346,57 @@ to PHP 2,644.00.
 | Original Preliminary Budget | 950.00-2,200.00 |
 | Updated Estimated Budget | 2,330.00-2,830.00 |
 | Actual Project Expenses | 2,644.00 |
-| Remaining Amount from Updated Maximum Budget | 186.00 |
+| Amount Above Original Maximum Budget | 444.00 |
+| Amount Below Updated Maximum Budget | 186.00 |
 
-The actual project expenditure falls within
-the updated estimated budget.
+### 11.2 Budget Variance Calculation
 
-The total project expenditure is PHP 186.00
-below the updated maximum estimated budget.
+```text
+Original Budget Excess
+= Actual Expenses - Original Maximum Budget
+= 2,644 - 2,200
+= PHP 444.00
 
-The recorded expenses should be supported by
-available purchase receipts, order records,
-or confirmed group expense records.
+Updated Budget Variance
+= Updated Maximum Budget - Actual Expenses
+= 2,830 - 2,644
+= PHP 186.00
+```
+
+### 11.3 Budget Utilization
+
+```text
+Budget Utilization (%)
+= (Actual Expenses / Updated Maximum Budget) × 100
+
+= (2,644 / 2,830) × 100
+
+= 93.43%
+```
+
+The actual project expenditure exceeded
+the original preliminary maximum budget
+by PHP 444.00.
+
+However, the recorded expenditure falls
+within the updated estimated budget.
+
+The total recorded expenditure is
+PHP 186.00 below the updated maximum
+estimated budget.
+
+This difference represents a favorable
+variance against the updated estimate
+and does not necessarily represent
+remaining cash held by the group.
+
+The recorded expenses are based on
+the available project expense information
+and should be supported by purchase
+receipts, order records, or confirmed
+group expense records.
+
+---
 
 ## 12. Procurement and Budget Management
 
@@ -366,16 +443,45 @@ depending on:
 - Replacement of damaged components.
 - Prototype design improvements.
 
-The final project expense must be based on
-actual verified expenditures rather than
-estimated component prices.
+The actual expense record includes
+materials purchased during development,
+including components that are no longer
+part of the final operating prototype.
 
+Existing, borrowed, or shared development
+equipment is excluded from the recorded
+material expenses unless specifically
+purchased for the project.
+
+Internet connectivity, electricity,
+and future maintenance costs are not
+included in the current hardware BOM.
+
+The total recorded project expenditure
+is PHP 2,644.00.
+
+The recorded amounts should be supported
+by available receipts, order records,
+or confirmed group expense records.
+
+The current BOM does not represent
+a complete commercial deployment
+or long-term operational cost assessment.
+
+---
 ## 15. Related Documentation
 
 - [Hardware Specifications](hardware-specifications.md)
 - [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
 - [System Architecture](../02-system-architecture/system-architecture.md)
+- [Sensor Documentation](sensor-documentation.md)
+- [Microcontroller Documentation](microcontroller-documentation.md)
+- [Sensor Calibration](sensor-calibration.md)
+- [Project Scope and Limitations](../01-project-documentation/scope-and-limitations.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
 
+  
 System Repository:
 
 https://github.com/josielderosa-mabini/agrimonitor
@@ -383,16 +489,40 @@ https://github.com/josielderosa-mabini/agrimonitor
 ## 16. Conclusion
 
 The AgriMonitor Bill of Materials identifies
-the hardware components and supporting resources
-required for the development of the IoT-based
-irrigation monitoring prototype.
+the hardware components and supporting
+resources required for the development
+of the IoT-based irrigation monitoring
+prototype.
 
-The estimated budget provides a reference for
-component selection and financial planning.
+The original preliminary budget ranged
+from PHP 950.00 to PHP 2,200.00.
 
-The final actual project cost must be established
-through verified purchase and expense records.
+Following hardware integration and
+prototype development, the estimated
+budget was updated to a range of
+PHP 2,330.00 to PHP 2,830.00.
 
+The total recorded project expenditure
+amounted to PHP 2,644.00, including
+materials purchased during initial
+development, testing, assembly,
+and presentation.
+
+The recorded expenditure falls within
+the updated estimated budget and is
+PHP 186.00 below its maximum value.
+
+The BOM provides a reference for
+component selection, procurement,
+financial documentation, and future
+prototype improvements.
+
+The recorded costs apply to the
+current controlled prototype and
+do not represent the complete cost
+of commercial agricultural deployment.
+
+---
 ## 17. Reference
 
 The preliminary Bill of Materials is based on
