@@ -289,12 +289,22 @@ to manage access to monitoring data.
 | Write root-level waterLevel | Denied | Denied | Denied |
 | Read entire database root | Denied | Denied | Denied |
 
-The table describes expected permissions
-based on the configured client database rules.
+The table describes the expected permissions
+based on the configured Firebase database
+security rules.
 
-Actual permission testing must be conducted
-to verify that the deployed configuration
-behaves as expected.
+Successful authenticated device uploads
+were demonstrated during system testing.
+
+However, complete unauthorized access
+and negative permission testing were
+not independently documented.
+
+Overall access control verification status:
+PARTIALLY VERIFIED.
+
+Additional testing is required to verify
+all configured access restrictions.
 
 ---
 
@@ -799,35 +809,57 @@ been completed.
 
 ---
 
-## 21. Security Testing Requirements
+## 21. Security Testing and Verification Results
 
-| Test ID | Security Test | Expected Result |
-|---|---|---|
-| SEC-01 | Valid device authentication | Device authentication succeeds |
-| SEC-02 | Invalid device credentials | Authentication request is rejected |
-| SEC-03 | Authenticated database read | Monitoring information is accessible |
-| SEC-04 | Unauthenticated database read | Database access is denied |
-| SEC-05 | Authorized sensorData write | Device account can update monitoring information |
-| SEC-06 | Unauthorized sensorData write | Write request is rejected |
-| SEC-07 | Root-level database access | Unrestricted root access is denied |
-| SEC-08 | Root-level waterLevel write | Client write request is denied |
-| SEC-09 | TLS certificate verification | Valid server certificate is accepted |
-| SEC-10 | Firmware credential review | Private credentials are excluded from shared source |
-| SEC-11 | GitHub repository review | Sensitive files and credentials are identified |
-| SEC-12 | Firebase API key review | Required services and restrictions are evaluated |
-| SEC-13 | Local HTTP exposure review | Local endpoints are not directly exposed publicly |
-| SEC-14 | Data freshness verification | Latest database timestamp can be inspected |
-| SEC-15 | Invalid sensor measurement handling | Invalid readings are represented appropriately |
+| Test ID | Security Test | Recorded Result | Status |
+|---|---|---|---|
+| SEC-01 | Valid device authentication | ESP32 successfully authenticated with Firebase | PASS |
+| SEC-02 | Invalid device credentials | Negative authentication testing not documented | NOT VERIFIED |
+| SEC-03 | Authenticated database read | Authenticated dashboard monitoring reported | PARTIALLY VERIFIED |
+| SEC-04 | Unauthenticated database read | Access restrictions configured; negative testing unavailable | NOT VERIFIED |
+| SEC-05 | Authorized sensorData write | Successful device uploads recorded | PASS |
+| SEC-06 | Unauthorized sensorData write | Write restrictions configured; negative testing unavailable | NOT VERIFIED |
+| SEC-07 | Root-level database access | Root restrictions configured; independent testing unavailable | NOT VERIFIED |
+| SEC-08 | Root-level waterLevel write | Write restriction configured; independent testing unavailable | NOT VERIFIED |
+| SEC-09 | TLS certificate verification | Normal secure connection demonstrated; negative certificate testing unavailable | PARTIALLY VERIFIED |
+| SEC-10 | Firmware credential review | Private credentials replaced with placeholders in shared firmware | PASS |
+| SEC-11 | GitHub repository review | Secret scanning alert identified; comprehensive review incomplete | PARTIALLY VERIFIED |
+| SEC-12 | Firebase API key review | Existing restrictions reviewed; further assessment required | PARTIALLY VERIFIED |
+| SEC-13 | Local HTTP exposure review | Public exposure independently unverified | NOT VERIFIED |
+| SEC-14 | Data freshness verification | Firebase timestamp and connection status available; complete timing verification unavailable | PARTIALLY VERIFIED |
+| SEC-15 | Invalid sensor measurement handling | Firmware handling implemented; complete end-to-end verification unavailable | NOT VERIFIED |
 
-These tests describe verification
-requirements and expected results.
+### 21.1 Security Testing Status Summary
 
-They must not be marked as passed
-without actual testing evidence.
+| Status | Number of Test Cases |
+|---|---:|
+| Total Listed Security Test Cases | 15 |
+| PASS | 3 |
+| PARTIALLY VERIFIED | 5 |
+| NOT VERIFIED | 7 |
+| Recorded Final FAIL | 0 |
 
-Security tests should be performed
-only on authorized project resources
-and controlled test environments.
+The available results demonstrate
+normal authenticated device operation,
+successful database uploads, and
+credential sanitization in the
+shared firmware.
+
+However, comprehensive security
+verification remains incomplete.
+
+The absence of recorded failures
+does not establish that the system
+is free from security vulnerabilities.
+
+The classifications must not be
+interpreted as an overall security
+effectiveness percentage.
+
+Additional security testing should
+be conducted only on authorized
+project resources and controlled
+test environments.
 
 ---
 
@@ -890,36 +922,49 @@ where supported.
 
 ---
 
-## 24. Implemented and Pending Security Measures
+## 24. Security Implementation and Verification Status
 
-| Security Measure | Implementation Status |
-|---|---|
-| Firebase Authentication | Implemented |
-| Restricted database write permissions | Configured |
-| Authenticated database read permissions | Configured |
-| HTTPS/TLS communication | Implemented |
-| Trusted root certificate configuration | Implemented |
-| Network time synchronization | Implemented |
-| Sanitized shared firmware credentials | Implemented |
-| Git ignore configuration | Implemented |
-| GitHub Secret Scanning | Enabled at the time of review |
-| Firebase API key restrictions | Configured; further review required |
-| GitHub API key security alert | Open at the time of review |
-| Database field validation rules | Not implemented |
-| Separate viewer roles | Not implemented |
-| Local HTTP authentication | Not implemented |
-| Local HTTP encryption | Not implemented |
-| Separate web and device API keys | Not implemented |
-| Formal penetration testing | Not conducted or documented |
-| Comprehensive security audit | Pending |
+| Security Measure | Implementation Status | Verification Status |
+|---|---|---|
+| Firebase device authentication | Implemented | PASS |
+| Web application authentication | Implemented | PARTIALLY VERIFIED |
+| Restricted database write permissions | Configured | PARTIALLY VERIFIED |
+| Authenticated database read permissions | Configured | PARTIALLY VERIFIED |
+| HTTPS/TLS communication | Implemented | PARTIALLY VERIFIED |
+| Trusted root certificate configuration | Implemented | PARTIALLY VERIFIED |
+| Network time synchronization | Implemented | PASS |
+| Sanitized shared firmware credentials | Implemented | PASS |
+| Git ignore configuration | Implemented | PARTIALLY VERIFIED |
+| GitHub Secret Scanning | Enabled at the time of review | PARTIALLY VERIFIED |
+| Firebase API key restrictions | Configured; further review required | PARTIALLY VERIFIED |
+| GitHub API key security alert | Open at the time of review | PENDING |
+| Database field validation rules | Not implemented | NOT APPLICABLE |
+| Separate viewer roles | Not implemented | NOT APPLICABLE |
+| Local HTTP authentication | Not implemented | NOT APPLICABLE |
+| Local HTTP encryption | Not implemented | NOT APPLICABLE |
+| Separate web and device API keys | Not implemented | NOT APPLICABLE |
+| Formal penetration testing | Not conducted or documented | NOT VERIFIED |
+| Comprehensive security audit | Incomplete | PARTIALLY VERIFIED |
 
 Implementation status describes the
-available configuration and development
-records.
+available security configuration
+and development records.
 
-It does not establish that every
-security mechanism has been independently
-tested or validated.
+Verification status describes the
+extent to which each security
+mechanism has been evaluated.
+
+Features classified as NOT APPLICABLE
+are not implemented in the current
+prototype and therefore cannot be
+functionally tested.
+
+Their absence remains a documented
+security limitation where relevant.
+
+The security measures listed in this
+section must not be counted as
+additional independent test cases.
 
 ---
 
@@ -930,30 +975,58 @@ has the following security limitations:
 
 - All authenticated accounts can read
   the permitted monitoring nodes.
+
 - Separate viewer roles are not implemented.
+
 - Database rules do not independently
   validate every monitoring field.
+
+- Complete unauthorized database access
+  and negative permission testing were
+  not independently documented.
+
 - The local HTTP endpoints do not
   implement authentication or encryption.
+
+- Public exposure of local HTTP endpoints
+  was not independently verified.
+
 - The web application and ESP32 use
   the same Firebase API key.
+
 - Further API restriction review is required.
+
 - The identified GitHub security alert
-  remains open at the time of review.
+  remained open at the time of review.
+
+- Negative TLS certificate testing
+  was not formally documented.
+
+- Complete repository history and
+  credential exposure verification
+  remain incomplete.
+
 - The prototype does not include
   tamper-resistant hardware protection.
+
 - Formal penetration testing has not
   been documented.
+
 - Comprehensive security evaluation
   remains incomplete.
 
 The current security configuration
 provides basic access control and
-secure cloud communication suitable
-for prototype development.
+secure cloud communication for
+prototype development.
 
-It must not be interpreted as a
-guarantee of complete system security.
+Overall security verification status:
+PARTIALLY VERIFIED.
+
+Successful normal system operation
+does not guarantee protection against
+all unauthorized access attempts
+or potential security vulnerabilities.
 
 ---
 
@@ -994,6 +1067,12 @@ as completed security features.
 - [Database Security Rules](https://github.com/josielderosa-mabini/agrimonitor/blob/main/database/database.rules.json)
 - [AgriMonitor System Repository](https://github.com/josielderosa-mabini/agrimonitor)
 - [AgriMonitor Documentation Repository](https://github.com/josielderosa-mabini/agrimonitor-documentation)
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+
 
 ---
 
