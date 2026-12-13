@@ -142,11 +142,66 @@ measured performance results.
 ### 5.5 Calibration Configuration
 
 | Parameter | Configured Value |
-|---|---|
-| Empty Container Distance | 22.16 cm |
-| Full Container Distance | 5.90 cm |
-| Minimum Displayed Water Level | 0% |
-| Maximum Displayed Water Level | 100% |
+|---|---:|
+| Empty Reference Distance | 22.16 cm |
+| Full Reference Distance | 5.90 cm |
+| Calibrated Distance Span | 16.26 cm |
+| Minimum Accepted Sensor Distance | 2 cm |
+| Maximum Accepted Sensor Distance | 400 cm |
+| Echo Timeout | 30,000 microseconds |
+| Minimum Calculated Water Level | 0% |
+| Maximum Calculated Water Level | 100% |
+
+The calibrated distance span is
+calculated as follows:
+
+```text
+DS = 22.16 - 5.90
+
+DS = 16.26 cm
+```
+
+The water level percentage is
+calculated using the following
+configured relationship:
+
+```text
+WL = ((22.16 - d) / 16.26) x 100
+```
+
+Where:
+
+- WL = Calculated water level percentage.
+- d = Measured ultrasonic distance in centimeters.
+
+Valid calculated percentages are
+limited to the range of 0% to 100%.
+
+The calculated percentage represents
+relative water height within the
+calibrated container range.
+
+### 5.5.1 Recorded Measurement Performance
+
+| Evaluation | Recorded Result |
+|---|---:|
+| Reference Distance Comparison Trials | 6 |
+| Mean Measurement Agreement | 95.26% |
+| Mean Absolute Percentage Error | 4.74% |
+| Trials Within Calibrated Range | 5 |
+| Within-Range Measurement Agreement | 97.40% |
+| Within-Range Mean Absolute Percentage Error | 2.60% |
+
+These results represent ultrasonic
+distance measurement comparisons.
+
+They do not independently establish
+water level percentage accuracy
+or certified sensor accuracy.
+
+Detailed measurements are documented
+in the Sensor Accuracy Testing
+document.
 
 ### 5.6 Installation Requirements
 
@@ -210,11 +265,76 @@ specific sensor, installation, and calibration.
 ### 6.5 Calibration Configuration
 
 | Parameter | Configured Value |
-|---|---|
-| Flow Calibration Factor | 7.7167 |
-| Pulses per Liter | 463.0 |
+|---|---:|
+| Nominal Calibration Factor | 7.5 Hz per (L/min) |
+| Nominal Pulses per Liter | 450 |
+| Updated Calibration Factor | 7.7167 Hz per (L/min) |
+| Updated Pulses per Liter | 463.0 |
 | Flow Rate Unit | L/min |
 | Accumulated Water Unit | Liters |
+
+The updated calibration parameters
+were obtained from three recorded
+one-liter calibration trials.
+
+### 6.5.1 Recorded Calibration Results
+
+| Trial | Reference Volume | Recorded Pulses |
+|---|---:|---:|
+| 1 | 1.000 L | 454 |
+| 2 | 1.000 L | 470 |
+| 3 | 1.000 L | 465 |
+| Average | 1.000 L | 463 |
+
+Average pulses per liter:
+
+```text
+PPL = (454 + 470 + 465) / 3
+
+PPL = 463 pulses/L
+```
+
+Updated calibration factor:
+
+```text
+K = 463 / 60
+
+K = approximately 7.7167
+```
+
+### 6.5.2 Post-Calibration Measurement Performance
+
+| Evaluation | Recorded Result |
+|---|---:|
+| Independent Volume Comparison Trials | 5 |
+| Total Reference Volume | 3.000 L |
+| Total Measured Volume | 2.724 L |
+| Total Volume Difference | 0.276 L |
+| Mean Measurement Agreement | 90.86% |
+| Mean Absolute Percentage Error | 9.14% |
+| Aggregate Volume Error | 9.20% |
+
+All five volume comparison trials
+under-recorded the reference
+water volume.
+
+The recorded results describe
+water volume measurement performance
+under the documented prototype
+testing conditions.
+
+Independent flow rate accuracy
+in liters per minute remains
+NOT VERIFIED.
+
+Accumulated water volume resets
+when the ESP32 restarts.
+
+Detailed calibration and measurement
+comparison records are maintained
+in the Sensor Calibration and
+Sensor Accuracy Testing documents.
+
 
 The configured calibration values are used
 instead of relying exclusively on the nominal
@@ -269,15 +389,45 @@ must be verified from the physical component.
 | HV | 5V reference |
 | LV | 3.3V reference |
 | GND | Common ground |
-| HV/LV Signal Channel | HC-SR04 echo signal conversion |
-| HV/LV Signal Channel | YF-S201 pulse signal conversion |
+| Separate HV/LV Channel | HC-SR04 echo signal conversion |
+| Separate HV/LV Channel | YF-S201 pulse signal conversion |
 
-Separate matching channels are required
-for each sensor signal.
+### 7.4.1 Integrated Signal Connections
 
-The exact channel assignments must be
-confirmed from the assembled prototype.
+| Sensor Signal | Signal Path | ESP32 Input |
+|---|---|---|
+| HC-SR04 ECHO | Logic level converter | GPIO26 |
+| YF-S201 Yellow Signal Wire | Logic level converter | GPIO27 |
 
+Separate matching converter channels
+are used for the sensor signals.
+
+The exact converter channel numbers
+were not recorded in the available
+hardware documentation.
+
+### 7.4.2 Hardware Verification
+
+| Evaluation | Status |
+|---|---|
+| Logic Level Converter Integration | PASS |
+| Functional Ultrasonic Signal Detection | PASS |
+| Functional Water Flow Pulse Detection | PASS |
+| Complete Electrical Signal Verification | NOT VERIFIED |
+| Exact Converter Channel Documentation | NOT VERIFIED |
+
+Successful sensor operation demonstrates
+functional signal integration.
+
+Complete signal voltage levels,
+waveform characteristics, and
+electrical switching performance
+were not formally measured.
+
+Overall Signal Voltage Compatibility
+Verification:
+
+PARTIALLY VERIFIED
 
 ## 8. Breadboard
 
@@ -306,6 +456,13 @@ Jumper wires provide electrical connections
 between the ESP32, sensors, breadboards,
 and logic level converter.
 
+## 9. Jumper Wires
+
+Jumper wires provide electrical
+connections between the ESP32,
+sensors, breadboard, and logic
+level converter.
+
 ### 9.1 Available Types
 
 | Jumper Wire Type | Purpose |
@@ -314,11 +471,31 @@ and logic level converter.
 | Male-to-Female | Component-to-breadboard connections |
 | Female-to-Female | Connections between compatible male header pins |
 
-The prototype uses jumper wires compatible
-with standard 2.54 mm header connections.
+### 9.2 Connection Specifications
 
-The required quantity depends on the final
-hardware wiring configuration.
+| Specification | Description |
+|---|---|
+| Header Compatibility | 2.54 mm |
+| Connection Type | Removable electrical connections |
+| Quantity | As required |
+| Application | Prototype hardware integration |
+
+The prototype uses jumper wires
+compatible with standard 2.54 mm
+header connections.
+
+The required number of individual
+jumper wires depends on the
+assembled hardware configuration.
+
+All connections must remain secure
+during prototype operation.
+
+Loose or incompatible connections
+may affect sensor readings,
+power delivery, and communication
+reliability.
+
 
 ## 10. USB Cable
 
@@ -336,65 +513,194 @@ firmware uploading.
 
 ## 11. USB Power Adapter
 
-The USB power adapter allows the prototype
-to operate independently of the development
-computer.
+The USB power adapter allows
+the AgriMonitor prototype to
+operate independently of the
+development computer.
+
+### 11.1 Actual Power Adapter Specifications
 
 | Specification | Description |
 |---|---|
 | Component Type | USB power adapter |
-| Output Voltage | Verify from adapter label |
-| Output Current | Verify from adapter label |
-| Function | Continuous prototype power supply |
+| Quantity | 1 |
+| Rated Output Voltage | 5V DC |
+| Rated Output Current | 2.4A |
+| Power Connection | ESP32 USB port |
+| Function | Independent prototype power supply |
 
-The adapter must provide a stable and suitable
-power supply for the ESP32 and connected
-hardware components.
+The voltage and current ratings
+are based on the power adapter
+label.
+
+The rated output current does
+not represent the actual current
+consumption of the prototype.
+
+### 11.2 Development Power Configuration
+
+During firmware development,
+sensor calibration, and serial
+monitoring, the ESP32 was powered
+through a laptop USB connection.
+
+### 11.3 Final Prototype Power Configuration
+
+The final prototype uses the
+USB power adapter as its
+independent power source.
+
+The development laptop is not
+required to remain connected
+during normal monitoring operation.
+
+### 11.4 Power Supply Verification
+
+Independent power operation was
+successfully demonstrated while
+the development laptop was
+turned off.
+
+The ESP32 continued transmitting
+sensor readings to Firebase.
+
+Remote dashboard monitoring
+remained available during the
+recorded demonstration.
+
+| Evaluation | Status |
+|---|---|
+| Laptop USB Power Operation | PASS |
+| Independent USB Adapter Operation | PASS |
+| Firebase Transmission Using USB Adapter | PASS |
+| Actual Electrical Current Consumption | NOT VERIFIED |
+| Long-Duration Power Stability | NOT VERIFIED |
+
+The prototype does not include
+battery backup or an alternative
+power supply system.
+
 
 ## 12. Water Container
 
-The water container provides a controlled
-environment for water level monitoring
-and prototype demonstration.
+The water container provides
+a controlled environment for
+water level monitoring, sensor
+calibration, and prototype
+demonstration.
+
+### 12.1 Container Specifications
 
 | Specification | Description |
 |---|---|
 | Component Type | Water storage container |
+| Quantity | 1 |
 | Nominal Capacity | 5 liters |
 | Approximate Container Height | 8.5 inches |
-| Empty Calibration Distance | 22.16 cm |
-| Full Calibration Distance | 5.90 cm |
+| Empty Reference Distance | 22.16 cm |
+| Full Reference Distance | 5.90 cm |
+| Calibrated Distance Span | 16.26 cm |
 | Function | Water level monitoring environment |
 
-The calibration distances represent the
-sensor-to-water measurement references
-rather than the physical container height.
+### 12.2 Calibration Reference
 
-Water level percentage represents the
-calibrated measurement range and does not
-necessarily represent an exact percentage
-of the container's total volume.
+The calibration distances represent
+the configured sensor-to-water
+measurement references.
+
+They do not necessarily represent
+the complete physical height
+of the water container.
+
+```text
+Calibrated Distance Span = 22.16 - 5.90
+
+Calibrated Distance Span = 16.26 cm
+```
+
+### 12.3 Measurement Interpretation
+
+The calculated water level
+percentage represents relative
+water height within the
+configured calibration range.
+
+It does not necessarily represent
+the exact percentage of the
+container's total water volume.
+
+### 12.4 Installation Requirements
+
+- Maintain stable container positioning.
+- Secure the ultrasonic sensor above the water surface.
+- Avoid physical obstructions within the measurement area.
+- Prevent direct water contact with electronic components.
+- Maintain consistent sensor positioning during calibration.
+- Recalibrate when container geometry or sensor mounting changes.
+
+The container is intended for
+controlled prototype testing
+rather than permanent agricultural
+water storage deployment.
 
 ## 13. PVC Transparent Hose and Fittings
 
-The PVC transparent hose provides a pathway
-for water to pass through the YF-S201
-water flow sensor.
+The PVC transparent hose provides
+a pathway for water to pass
+through the YF-S201 water flow
+sensor.
+
+### 13.1 Hardware Specifications
 
 | Specification | Description |
 |---|---|
 | Material | Transparent PVC |
 | Hose Size Used During Testing | 3/8 inch |
-| Available Hose Length | Approximately 5 meters |
+| Recorded Purchased Hose Length | 6 meters |
+| Recorded Purchased Hose Fittings | 3 |
 | Function | Water transport |
 | Connection Method | Compatible hose fittings |
 
-The available hose length does not necessarily
-represent the total length installed in the
+The recorded purchased quantities
+are based on the project
+Bill of Materials.
+
+The purchased hose length does
+not necessarily represent the
+total length installed in the
 final prototype.
 
-The exact fitting dimensions must be checked
-against the assembled water flow pathway.
+The exact installed hose length
+and fitting dimensions were
+not formally documented.
+
+### 13.2 Installation Requirements
+
+- Follow the indicated water flow direction of the sensor.
+- Use compatible hose fittings.
+- Maintain secure water connections.
+- Avoid excessive hose bending and restrictions.
+- Prevent water leakage near electronic components.
+- Inspect connections before prototype operation.
+
+### 13.3 Functional Verification
+
+| Evaluation | Status |
+|---|---|
+| Water Flow Pathway Integration | PASS |
+| Functional Water Flow Detection | PASS |
+| Water Volume Measurement | PASS |
+| Formal Leakage Testing | NOT VERIFIED |
+| Exact Installed Hose Length | NOT VERIFIED |
+| Maximum Operating Pressure Testing | NOT VERIFIED |
+
+The water flow pathway supported
+the recorded calibration and
+functional testing procedures.
+
+Long-duration leakage resistance
+and operating pressure limits
+were not formally established.
 
 ## 14. Supporting Development Equipment
 
@@ -413,16 +719,86 @@ part of the operating prototype.
 
 ## 15. Hardware Integration Summary
 
-| Component | Supply or Interface | Main Function |
-|---|---|---|
-| ESP32 | USB power and 3.3V logic | Processing and communication |
-| HC-SR04 | 5V and digital signals | Water level measurement |
-| YF-S201 | 5V and pulse signals | Water flow measurement |
-| Logic Level Converter | 5V HV and 3.3V LV | Signal voltage conversion |
-| Breadboards | Electrical connections | Prototype integration |
-| USB Power Adapter | Compatible USB output | Independent operation |
-| Water Container | Physical water storage | Water level testing |
-| Hose and Fittings | Water pathway | Water flow testing |
+### 15.1 Integrated Hardware Components
+
+| Component | Quantity | Supply or Interface | Main Function |
+|---|---:|---|---|
+| ESP32 Development Board | 1 | USB power and 3.3V logic | Processing and communication |
+| HC-SR04 | 1 | 5V and digital signals | Water level measurement |
+| YF-S201 | 1 | 5V and pulse signals | Water flow measurement |
+| Logic Level Converter | 1 | 5V HV and 3.3V LV | Signal voltage conversion |
+| Breadboard | 1 | Electrical connections | Prototype integration |
+| Jumper Wires | As required | 2.54 mm connections | Electrical interconnection |
+| USB Cable | 1 | USB data and power | Programming and power delivery |
+| USB Power Adapter | 1 | Rated 5V, 2.4A | Independent operation |
+| Water Container | 1 | Nominal 5-liter capacity | Water level monitoring |
+| PVC Hose and Fittings | As required | Water pathway | Water flow monitoring |
+
+### 15.2 Integrated GPIO Configuration
+
+| Hardware Connection | ESP32 Interface |
+|---|---|
+| HC-SR04 Trigger Signal | GPIO25 |
+| HC-SR04 Converted Echo Signal | GPIO26 |
+| YF-S201 Converted Pulse Signal | GPIO27 |
+| Logic Level Converter LV | 3.3V |
+| Sensor Supply and Converter HV | 5V |
+| Ground Connections | Common ground |
+
+### 15.3 Configured Measurement Parameters
+
+| Parameter | Configured Value |
+|---|---:|
+| Empty Reference Distance | 22.16 cm |
+| Full Reference Distance | 5.90 cm |
+| Calibrated Distance Span | 16.26 cm |
+| Flow Calibration Factor | 7.7167 |
+| Pulses per Liter | 463.0 |
+| Sensor Processing Interval | 1 second |
+| Firebase Upload Interval | 5 seconds |
+
+The configured processing and
+upload intervals represent firmware
+operating parameters rather than
+independently measured timing
+performance.
+
+### 15.4 Hardware Development Cost
+
+| Budget Category | Amount |
+|---|---:|
+| Original Proposed Budget | PHP 950-2,200 |
+| Revised Estimated Budget | PHP 2,330-2,830 |
+| Recorded Actual Project Expenses | PHP 2,644 |
+
+The recorded actual project
+expenses include hardware,
+supporting materials, and other
+development expenses.
+
+The total does not exclusively
+represent the cost of components
+installed in the final prototype.
+
+Detailed expenses are documented
+in the Bill of Materials.
+
+### 15.5 Hardware Integration Boundary
+
+The current AgriMonitor prototype
+does not include:
+
+- Water pump.
+- Automatic irrigation valve.
+- Relay-based actuator control.
+- Battery backup.
+- Solar power system.
+
+The hardware configuration focuses
+on sensor monitoring, data
+processing, and wireless
+communication.
+
 
 ## 16. Hardware Selection Criteria
 
@@ -453,71 +829,360 @@ The hardware components were selected based on:
 
 ## 18. Hardware Limitations
 
-The current AgriMonitor hardware is designed
-for controlled prototype monitoring.
+### 18.1 Power Supply Limitations
 
-Its limitations include:
+- Requires continuous electrical power.
+- Does not include battery backup.
+- Actual electrical current consumption was not formally measured.
+- Long-duration power stability remains unverified.
 
-- Dependence on stable electrical power.
-- Dependence on proper sensor calibration.
-- Limited resistance to outdoor environmental conditions.
-- Temporary breadboard-based electrical connections.
-- Measurement of one water source.
-- Measurement of one water flow point.
-- No automatic water pump control.
-- No automatic irrigation valve control.
+### 18.2 Sensor Measurement Limitations
 
-Additional hardware improvements are required
-before permanent agricultural field deployment.
+- Supports one water level monitoring point.
+- Supports one water flow monitoring point.
+- Measurement performance depends on proper sensor installation and calibration.
+- Water surface movement may affect ultrasonic measurements.
+- Water pressure and flow variation may affect flow sensor measurements.
+- Independent water level percentage accuracy was not established.
+- Independent flow rate accuracy was not established.
+- Complete invalid measurement handling remains unverified.
+
+### 18.3 Electrical Integration Limitations
+
+- Uses temporary breadboard-based connections.
+- Removable jumper wires may become loose.
+- Complete electrical signal characteristics were not formally measured.
+- Exact logic level converter channel assignments were not recorded.
+- Long-duration electrical connection stability remains unverified.
+
+### 18.4 Environmental Limitations
+
+- The prototype is not certified as waterproof.
+- The standard HC-SR04 is not designed for direct water immersion.
+- Environmental durability was not formally established.
+- Long-duration water leakage resistance was not formally tested.
+- Permanent agricultural field operation remains unverified.
+
+### 18.5 Operational Limitations
+
+The current hardware does not
+provide:
+
+- Automatic water pump control.
+- Automatic irrigation valve control.
+- Automatic irrigation scheduling.
+- Multiple water source monitoring.
+- Independent operation during electrical power interruptions.
+
+### 18.6 Evaluation Boundaries
+
+The current hardware was developed
+for controlled prototype testing
+and academic demonstration.
+
+Recorded functional results demonstrate
+the feasibility of integrating
+the selected hardware components.
+
+The results do not establish
+certified measurement accuracy,
+complete electrical safety,
+environmental durability, or
+guaranteed agricultural reliability.
+
+Additional hardware protection,
+measurement verification, and
+field testing are recommended
+before permanent agricultural
+deployment.
 
 ## 19. Specification Verification
 
-The technical specifications in this document
-include typical component model ratings and
-current prototype configuration values.
+### 19.1 Specification Classification
 
-Manufacturer ratings must not be interpreted
-as verified measurement accuracy or actual
-prototype performance.
+The hardware specifications in
+this document are classified
+into three categories.
 
-The following details require physical
-component verification:
+| Classification | Description |
+|---|---|
+| Typical Component Specification | Commonly published component model characteristics |
+| Actual Prototype Configuration | Documented hardware quantities, connections, and operating parameters |
+| Recorded Testing Result | Observations and measurements obtained during prototype testing |
+
+Typical component specifications
+must not be interpreted as
+independently verified prototype
+performance.
+
+### 19.2 Documented Hardware Configuration
+
+| Configuration | Recorded Information |
+|---|---|
+| ESP32 Chip Identification | ESP32-D0WD-V3 |
+| Ultrasonic Sensor | HC-SR04 |
+| Water Flow Sensor | YF-S201 |
+| Logic Level Converter | Four-channel HV/LV converter |
+| Breadboard Quantity | 1 |
+| USB Adapter Rating | 5V, 2.4A based on adapter label |
+| Water Container Capacity | Nominal 5 liters |
+| Hose Size Used During Testing | 3/8 inch |
+| Purchased Hose Length | 6 meters |
+| Purchased Hose Fittings | 3 |
+| Ultrasonic GPIO Configuration | GPIO25 and GPIO26 |
+| Water Flow GPIO Configuration | GPIO27 |
+| Serial Monitor Baud Rate | 115200 |
+
+### 19.3 Recorded Firmware Compilation
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| Program Storage | 1,174,790 bytes | 1,310,720 bytes | 89.63% |
+| Dynamic Memory | 52,156 bytes | 327,680 bytes | 15.92% |
+
+The recorded compilation results
+represent the documented secure
+firmware build.
+
+The available program storage
+reported during compilation
+does not independently establish
+the complete physical flash
+memory capacity of the board.
+
+### 19.4 Hardware Testing Verification
+
+| Evaluation ID | Evaluation | Status |
+|---|---|---|
+| HW-01 | ESP32 power operation | PASS |
+| HW-02 | Firmware compilation | PASS |
+| HW-03 | Firmware uploading | PASS |
+| HW-04 | Serial monitoring | PASS |
+| HW-05 | Ultrasonic sensor operation | PASS |
+| HW-06 | Water flow pulse detection | PASS |
+| HW-07 | Signal voltage compatibility | PARTIALLY VERIFIED |
+| HW-08 | Hardware connection stability | PARTIALLY VERIFIED |
+| HW-09 | Independent USB power operation | PASS |
+| HW-10 | Formal water leakage testing | NOT VERIFIED |
+
+### 19.5 Verification Status Distribution
+
+| Verification Status | Number of Listed Evaluations |
+|---|---:|
+| Total Listed Evaluations | 10 |
+| PASS | 7 |
+| PARTIALLY VERIFIED | 2 |
+| NOT VERIFIED | 1 |
+| Recorded Final FAIL | 0 |
+
+The verification results summarize
+the existing Hardware Testing
+Results documentation.
+
+They do not represent additional
+independent hardware experiments.
+
+### 19.6 Recorded Sensor Measurement Results
+
+| Evaluation | Recorded Result |
+|---|---:|
+| Ultrasonic Distance Comparison Trials | 6 |
+| Ultrasonic Mean Measurement Agreement | 95.26% |
+| Within-Range Distance Agreement | 97.40% |
+| Water Flow Calibration Trials | 3 |
+| Average Pulses per Liter | 463 |
+| Updated Calibration Factor | 7.7167 |
+| Post-Calibration Volume Comparison Trials | 5 |
+| Water Volume Mean Measurement Agreement | 90.86% |
+| Water Volume Mean Absolute Percentage Error | 9.14% |
+| Aggregate Water Volume Error | 9.20% |
+
+The measurement results describe
+separate sensor comparison
+procedures.
+
+They must not be combined
+into an overall system accuracy
+rating.
+
+### 19.7 Remaining Physical Specification Verification
+
+The following details require
+additional physical component
+inspection or measurement:
 
 - Exact ESP32 development board model.
-- ESP32 flash memory capacity.
-- Logic level converter model.
+- Complete physical flash memory capacity.
+- Exact USB-to-Serial interface chip.
+- Exact logic level converter model.
 - Logic level converter channel assignments.
 - Breadboard dimensions.
-- USB power adapter voltage and current ratings.
-- Final hose and fitting dimensions.
+- Actual electrical current consumption.
+- Exact installed hose length.
+- Final fitting dimensions.
+- Electrical signal waveform characteristics.
+- Maximum operating water pressure.
+- Long-duration environmental durability.
 
-Actual measurement performance must be
-documented separately in the testing and
-evaluation records.
+### 19.8 Overall Verification Interpretation
+
+The recorded hardware testing
+demonstrates successful functional
+integration of the ESP32,
+ultrasonic sensor, water flow
+sensor, and supporting components.
+
+Complete electrical, environmental,
+and long-duration hardware
+verification remains unavailable.
+
+Overall Hardware Verification:
+
+PARTIALLY VERIFIED
+
+Detailed testing procedures,
+measurement records, and limitations
+are documented separately in
+the Testing and Evaluation
+documentation.
 
 ## 20. Related Technical Resources
 
-AgriMonitor System Repository:
+### Project Documentation
 
-https://github.com/josielderosa-mabini/agrimonitor
+- [Project Overview](../01-project-documentation/project-overview.md)
+- [Project Objectives](../01-project-documentation/project-objectives.md)
+- [Scope and Limitations](../01-project-documentation/scope-and-limitations.md)
+- [IoT Technical Justification](../01-project-documentation/iot-technical-justification.md)
 
-Related Documentation:
+### System Architecture
 
 - [System Architecture](../02-system-architecture/system-architecture.md)
 - [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
+- [Data Flow Diagram](../02-system-architecture/data-flow-diagram.md)
 - [System Process Flowchart](../02-system-architecture/system-process-flowchart.md)
+
+### Hardware Documentation
+
+- [Bill of Materials](bill-of-materials.md)
+- [Sensor Documentation](sensor-documentation.md)
+- [Microcontroller Documentation](microcontroller-documentation.md)
+- [Sensor Calibration](sensor-calibration.md)
+
+### Technical Implementation
+
+- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
+- [Communication and Connectivity](../04-technical-implementation/communication-and-connectivity.md)
+- [System Integration](../04-technical-implementation/system-integration.md)
+
+### Testing and Evaluation
+
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+
+### ESP32 Firmware Source Code
+
+https://github.com/josielderosa-mabini/agrimonitor/blob/main/firmware/AgriMonitor/AgriMonitor.ino
+
+### System Repository
+
+https://github.com/josielderosa-mabini/agrimonitor
+
+### Deployed Web Application
+
+https://josielderosa-mabini.github.io/agrimonitor/index.html
 
 ## 21. Conclusion
 
-The AgriMonitor hardware configuration integrates
-an ESP32 microcontroller, ultrasonic sensor,
-water flow sensor, logic level converter,
+The AgriMonitor hardware configuration
+integrates an ESP32 development
+board, HC-SR04 ultrasonic sensor,
+YF-S201 water flow sensor,
+four-channel logic level converter,
 and supporting hardware components.
 
-These components provide the physical foundation
-for collecting, processing, and transmitting
-irrigation monitoring information.
+The integrated hardware supports
+water level measurement, water
+flow detection, embedded data
+processing, and wireless
+communication.
 
-Proper installation, calibration, power supply,
-and hardware protection are necessary for
-reliable prototype operation.
+The ultrasonic sensor uses
+configured empty and full
+reference distances of 22.16 cm
+and 5.90 cm, respectively.
+
+The water flow sensor uses
+an updated calibration factor
+of 7.7167 and 463 pulses
+per liter.
+
+The final prototype uses one
+breadboard and a USB power
+adapter rated at 5V and 2.4A.
+
+Independent prototype operation
+was successfully demonstrated
+without requiring a continuous
+laptop connection.
+
+Recorded ultrasonic distance
+comparison testing produced a
+mean measurement agreement of
+95.26% across six trials.
+
+The five trials within the
+calibrated container distance
+range produced a mean
+measurement agreement of 97.40%.
+
+Separate water volume comparison
+testing produced a mean
+measurement agreement of 90.86%
+and a mean absolute percentage
+error of 9.14%.
+
+These values describe separate
+measurement comparisons rather
+than an overall system accuracy
+rating.
+
+The hardware verification summary
+contains ten grouped evaluation
+entries.
+
+Seven evaluations were classified
+as PASS, two as PARTIALLY
+VERIFIED, and one as NOT
+VERIFIED.
+
+Overall Hardware Verification:
+
+PARTIALLY VERIFIED
+
+The recorded actual project
+expenses amounted to PHP 2,644,
+which remained within the
+revised estimated budget of
+PHP 2,330 to PHP 2,830.
+
+The recorded implementation
+demonstrates the functional
+feasibility of using affordable
+hardware components for IoT-based
+irrigation monitoring.
+
+The prototype supports monitoring
+and manual irrigation decision-making
+rather than automatic pump
+or valve control.
+
+Complete electrical verification,
+long-duration reliability testing,
+environmental protection, and
+agricultural field validation
+remain necessary before permanent
+deployment.
