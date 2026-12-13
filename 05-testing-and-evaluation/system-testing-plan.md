@@ -521,20 +521,23 @@ must be recorded and evaluated.
 
 ### 12.6 Measurement Acceptance Criteria
 
-Acceptable error tolerances must be
-established before independent accuracy
-testing.
+Formal measurement acceptance tolerances
+were not established before prototype testing.
 
-| Measurement | Acceptance Tolerance |
+| Measurement | Evaluation Status |
 |---|---|
-| Ultrasonic Distance | To be established |
-| Water Level Percentage | To be established |
-| Water Flow Rate | To be established |
-| Accumulated Water Volume | To be established |
+| Ultrasonic Distance | Measurement comparison completed |
+| Water Level Percentage | Independent accuracy not verified |
+| Water Flow Rate | Independent accuracy not verified |
+| Accumulated Water Volume | Measurement comparison completed |
 
-No measurement accuracy percentage
-or performance rating shall be claimed
-without supporting test results.
+The recorded measurement errors and agreement
+percentages are documented in the sensor
+accuracy testing results.
+
+Formal accuracy-based pass or fail classification
+requires predefined acceptance tolerances.
+
 
 ---
 
@@ -700,13 +703,28 @@ a transmission success rate must not be claimed.
 
 ### 16.6 Transmission Testing Record
 
-| Trial | Previous Timestamp | Current Timestamp | Update Interval (s) | Dashboard Delay (s) | Result |
-|---|---|---|---|---|---|
-| 1 | Pending | Pending | Pending | Pending | Pending |
-| 2 | Pending | Pending | Pending | Pending | Pending |
-| 3 | Pending | Pending | Pending | Pending | Pending |
-| 4 | Pending | Pending | Pending | Pending | Pending |
-| 5 | Pending | Pending | Pending | Pending | Pending |
+| Testing Parameter | Actual Observation | Status |
+|---|---|---|
+| Wi-Fi connectivity | ESP32 successfully connected | Completed |
+| Firebase authentication | Device authentication established | Completed |
+| Database transmission | Successful sensor data uploads recorded | Completed |
+| Dashboard synchronization | Updated sensor readings displayed | Completed |
+| Configured upload interval | 5 seconds | Configured |
+| Remote monitoring | Dashboard accessed through a separate network | Completed |
+| Network interruption and recovery | Dashboard connection status changed during disconnection and reconnection | Completed |
+| Actual database update intervals | Not formally measured | Not Verified |
+| End-to-end transmission delay | Not formally measured | Not Verified |
+| Transmission success rate | Insufficient recorded upload statistics | Not Verified |
+| Packet loss | Not formally measured | Not Verified |
+
+Functional data transmission was demonstrated
+during prototype testing.
+
+However, formal transmission performance
+measurements were not conducted.
+
+For additional information, refer to
+[Connectivity and Reliability Testing](connectivity-and-reliability-testing.md).
 
 ---
 
@@ -879,108 +897,75 @@ Participants may be requested to:
 
 ---
 
-## 21. User Acceptance Testing
+## 21. User and Stakeholder Evaluation
 
-User Acceptance Testing evaluates whether
-the prototype satisfies the practical
-monitoring requirements of its intended users.
+User and stakeholder evaluation assesses
+the usefulness, usability, accessibility,
+and practical suitability of AgriMonitor.
 
-Potential participants include:
+The evaluation follows the official
+Integrated System Evaluation and Stakeholder
+Feedback Form prescribed by the subject
+instructor.
 
-- Small-scale farmers.
-- Farm owners.
-- Agricultural workers.
-- Other relevant authorized stakeholders.
+Evaluation results must be based on actual
+respondent submissions.
 
-Participants should be provided with
-a brief explanation of the system
-before conducting the evaluation.
-
-Feedback should focus on:
-
-- System usefulness.
-- Monitoring information clarity.
-- Ease of operation.
-- Alert usefulness.
-- Accessibility.
-- Suggested improvements.
-- Overall acceptance.
-
-Actual participant information, evaluation
-dates, and responses must be documented
-only after the evaluation is conducted.
-
-No participant responses or acceptance
-ratings shall be fabricated.
+Formal evaluation results are not included
+in the current developer testing records.
 
 ---
 
-## 22. Technical Expert Evaluation
+## 22. IoT Technical Evaluation
 
-Technical evaluation may be conducted
-by qualified IT or computer science
-professionals.
+The technical evaluation focuses on the
+implemented Internet of Things system.
 
-The proposed evaluation criteria include:
+Evaluation areas include:
 
-- Hardware functionality.
-- Software functionality.
-- System integration.
-- Measurement processing.
-- Communication reliability.
-- Database implementation.
-- Security configuration.
-- Maintainability.
-- Technical documentation.
-- Overall technical suitability.
+- Hardware and software integration.
+- Sensor reliability.
+- Sensor data processing.
+- Wireless communication.
+- Cloud data transmission.
+- Web-based monitoring.
+- Connectivity interruption handling.
+- Practical system usefulness.
 
-The number and qualifications of
-evaluators must follow the applicable
-academic requirements.
+Automatic actuator control is not applicable
+to the current monitoring-only prototype.
 
-Actual evaluator information and ratings
-must be recorded after evaluation.
+The evaluation shall follow the official
+IoT technical evaluation instrument.
 
 ---
 
-## 23. Proposed Evaluation Rating Scale
+## 23. Evaluation Rating Scale
 
-The following five-point rating scale
-may be used for usability, stakeholder,
-or technical expert evaluation, subject
-to instructor approval.
+The official evaluation rating scale
+prescribed by the subject instructor
+shall be used.
 
 | Rating | Interpretation |
-|---:|---|
+|---|---|
 | 5 | Strongly Agree |
 | 4 | Agree |
-| 3 | Neutral |
+| 3 | Neither Agree nor Disagree |
 | 2 | Disagree |
 | 1 | Strongly Disagree |
+| N/A | Not Applicable / Not Tested |
 
-### Weighted Mean Calculation
+Evaluation responses shall be collected
+through the official Google Form.
 
-Weighted Mean =
+Original responses shall be preserved
+in the linked Google Sheets.
 
-Sum of (Rating x Frequency) /
-Total Number of Responses
+No numerical evaluation results shall
+be reported without actual respondent data.
 
-### Proposed Interpretation
-
-| Mean Range | Interpretation |
-|---|---|
-| 4.21 - 5.00 | Strongly Agree |
-| 3.41 - 4.20 | Agree |
-| 2.61 - 3.40 | Neutral |
-| 1.81 - 2.60 | Disagree |
-| 1.00 - 1.80 | Strongly Disagree |
-
-The rating scale and interpretation
-must be finalized before administering
-the evaluation instrument.
-
-No weighted mean shall be reported
-without actual participant responses.
+N/A responses shall not be treated
+as numerical ratings.
 
 ---
 
@@ -990,13 +975,21 @@ without actual participant responses.
 |---|---|
 | PASS | Actual result satisfies the established acceptance criteria |
 | FAIL | Actual result does not satisfy the established acceptance criteria |
+| COMPLETED | Testing was conducted and results were documented |
+| NOT VERIFIED | A specific measurement or requirement was not independently verified |
 | PENDING | Testing has not yet been completed |
 | BLOCKED | Testing cannot proceed due to an identified dependency or issue |
 | NOT APPLICABLE | Test does not apply to the implemented prototype |
+| PARTIALLY VERIFIED | Essential functions were demonstrated, but additional verification remains necessary |
+
+Completed testing does not automatically
+indicate that all acceptance criteria
+have been satisfied.
 
 A test shall only be marked as PASS
-when the actual result satisfies
-the corresponding acceptance criteria.
+when supported by actual observations
+and corresponding acceptance criteria.
+
 
 ---
 
@@ -1019,37 +1012,68 @@ the corresponding acceptance criteria.
 
 ---
 
-## 26. Testing Results Summary Template
+## 26. Testing Results Summary
 
-| Testing Category | Executed Tests | Passed | Failed | Pending or Blocked |
-|---|---|---|---|---|
-| Hardware Testing | Pending | Pending | Pending | Pending |
-| Water Level Testing | Pending | Pending | Pending | Pending |
-| Water Flow Testing | Pending | Pending | Pending | Pending |
-| Web Application Testing | Pending | Pending | Pending | Pending |
-| Alert Testing | Pending | Pending | Pending | Pending |
-| Connectivity Testing | Pending | Pending | Pending | Pending |
-| Integration Testing | Pending | Pending | Pending | Pending |
-| Reliability Testing | Pending | Pending | Pending | Pending |
-| Security Testing | Pending | Pending | Pending | Pending |
-| Usability Testing | Pending | Pending | Pending | Pending |
+| Testing Category | Actual Result | Status |
+|---|---|---|
+| Hardware Testing | ESP32 and both sensors demonstrated functional operation | Completed |
+| Ultrasonic Distance Testing | 95.26% mean agreement across six trials | Completed |
+| Calibrated Distance Range Testing | 97.40% mean agreement across five applicable trials | Completed |
+| Water Volume Testing | 90.86% mean agreement across five trials | Completed |
+| Water Flow Rate Detection | Positive and zero-flow readings observed | Completed |
+| Independent Flow Rate Accuracy | No independent timed comparison recorded | Not Verified |
+| Web Application Testing | Essential monitoring functions demonstrated | Partially Verified |
+| Low-Water Alert Testing | Warning popup displayed at 23.75% | Completed |
+| Connectivity Testing | Wi-Fi and Firebase communication demonstrated | Partially Verified |
+| Remote Monitoring | Separate-network access demonstrated | Completed |
+| System Integration Testing | Essential end-to-end monitoring functions demonstrated | Partially Verified |
+| Independent Power Testing | USB adapter operation demonstrated | Completed |
+| Network Recovery | Disconnection and reconnection behavior observed | Completed |
+| Long-Duration Reliability | Formal continuous operation testing not recorded | Not Verified |
+| Security Testing | Normal authentication and TLS communication demonstrated | Partially Verified |
+| Formal Usability Evaluation | No formal evaluation results available | Pending |
+| Stakeholder Evaluation | No formal respondent results available | Pending |
+| Automatic Irrigation Control | Not included in the implemented prototype | Not Applicable |
 
-Test cases appearing in multiple categories
-must be identified to avoid double-counting
-when calculating overall results.
+### Measurement Performance Summary
 
-### Test Pass Rate
+| Measurement | Recorded Result |
+|---|---:|
+| Ultrasonic Distance Mean Agreement | 95.26% |
+| Agreement Within Calibrated Distance Range | 97.40% |
+| Ultrasonic Distance Mean Percentage Error | 4.74% |
+| Water Volume Mean Agreement | 90.86% |
+| Water Volume Mean Percentage Error | 9.14% |
+| Total Reference Water Volume | 3.000 L |
+| Total Measured Water Volume | 2.724 L |
+| Aggregate Volume Error | 9.20% |
 
-Test Pass Rate (%) =
+### Overall Testing Assessment
 
-(Passed Tests / Total Executed Tests) x 100
+The AgriMonitor prototype demonstrated
+its essential water level monitoring,
+water flow monitoring, cloud transmission,
+web-based alert, and remote monitoring
+functions.
 
-Pending, blocked, and not applicable
-tests must not be counted as passed tests.
+The recorded measurement comparisons
+provide preliminary evidence of sensor
+performance under controlled conditions.
 
-The pass rate must be reported together
-with the number of executed tests and
-remaining unexecuted tests.
+Formal long-duration reliability,
+independent flow rate accuracy, complete
+security verification, and stakeholder
+evaluation remain areas requiring
+additional assessment.
+
+An overall system pass rate is not
+reported because not all proposed test
+cases were formally executed and verified.
+
+The recorded agreement percentages
+represent separate measurement comparisons
+and must not be combined into a single
+overall system accuracy percentage.
 
 ---
 
