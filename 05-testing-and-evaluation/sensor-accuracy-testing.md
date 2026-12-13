@@ -79,54 +79,93 @@ rather than certified sensor accuracy.
 
 ### 4.1 Mean Sensor Reading
 
-Mean Sensor Reading =
+**Formula:**
 
-Sum of Recorded Sensor Readings /
-Number of Readings
+```text
+Mean = Sum of Sensor Readings / Number of Readings
+```
+
+Where:
+
+- Mean = Average of recorded sensor readings
+- Sensor Readings = Individual recorded measurements
 
 ### 4.2 Absolute Error
 
-Absolute Error =
+**Formula:**
 
-|Sensor Measurement - Reference Measurement|
+```text
+AE = |M - R|
+```
+
+Where:
+
+- AE = Absolute error
+- M = Sensor measurement
+- R = Reference measurement
 
 ### 4.3 Absolute Percentage Error
 
-Percentage Error (%) =
+**Formula:**
 
-(|Sensor Measurement - Reference Measurement| /
-Reference Measurement) x 100
+```text
+APE = (|M - R| / |R|) × 100
+```
+
+Where:
+
+- APE = Absolute percentage error (%)
+- M = Sensor measurement
+- R = Nonzero reference measurement
 
 ### 4.4 Measurement Agreement
 
-Measurement Agreement (%) =
+**Formula:**
 
-100% - Absolute Percentage Error
+```text
+MA = 100 - APE
+```
+
+Where:
+
+- MA = Measurement agreement (%)
+- APE = Absolute percentage error (%)
 
 ### 4.5 Mean Absolute Percentage Error
 
-MAPE (%) =
+**Formula:**
 
-Sum of Individual Percentage Errors /
-Number of Trials
+```text
+MAPE = Sum of Individual Percentage Errors / n
+```
+
+Where:
+
+- MAPE = Mean absolute percentage error (%)
+- n = Number of valid nonzero-reference trials
 
 ### 4.6 Mean Measurement Agreement
 
-Mean Agreement (%) =
+**Formula:**
 
-Sum of Individual Agreement Values /
-Number of Trials
+```text
+MMA = Sum of Individual Agreement Values / n
+```
 
-Each trial is assigned equal weight
-when calculating mean agreement.
+Where:
 
-Percentage error is calculated only
-for nonzero reference measurements.
+- MMA = Mean measurement agreement (%)
+- n = Number of valid nonzero-reference trials
 
-Measurement agreement is used as
-a descriptive performance indicator
-and does not represent a certified
-accuracy rating.
+### 4.7 Evaluation Guidelines
+
+- Each valid trial is assigned equal weight.
+- Percentage error is calculated only for nonzero reference measurements.
+- Absolute error is used for zero-reference measurements.
+- Measurement agreement is used as a descriptive performance indicator.
+- Measurement agreement does not represent a certified sensor accuracy rating.
+- Formal accuracy-based pass or fail classification requires established acceptance tolerances.
+- Ultrasonic distance and accumulated water volume results are evaluated separately.
 
 ---
 
@@ -226,40 +265,45 @@ documentation purposes.
 
 ### Trial 1
 
-Reference Distance = 15.00 cm
+**Reference Distance:** 15.00 cm
 
-Recorded Sensor Readings:
+**Recorded Sensor Readings:**
 
-15.37, 15.38, 15.38, 15.38, 15.38
+15.37, 15.38, 15.38, 15.38, 15.38 cm
 
 ### Step 1: Calculate Mean Distance
 
-Mean Distance =
+```text
+Mean = (15.37 + 15.38 + 15.38 + 15.38 + 15.38) / 5
 
-(15.37 + 15.38 + 15.38 + 15.38 + 15.38) / 5
-
-Mean Distance = 15.378 cm
+Mean = 15.378 cm
+```
 
 ### Step 2: Calculate Absolute Error
 
-Absolute Error = |15.378 - 15.00|
+```text
+AE = |15.378 - 15.00|
 
-Absolute Error = 0.378 cm
+AE = 0.378 cm
+```
 
 ### Step 3: Calculate Percentage Error
 
-Percentage Error =
+```text
+APE = (0.378 / 15.00) × 100
 
-(0.378 / 15.00) x 100
-
-Percentage Error = 2.52%
+APE = 2.52%
+```
 
 ### Step 4: Calculate Measurement Agreement
 
-Agreement = 100% - 2.52%
+```text
+MA = 100 - 2.52
 
-Agreement = 97.48%
+MA = 97.48%
+```
 
+---
 ---
 
 ## 10. Ultrasonic Sensor Performance Summary
@@ -351,12 +395,21 @@ was not independently established.
 The firmware calculates water level
 using the following formula:
 
-Water Level (%) =
+```text
+WL = ((22.16 - d) / 16.26) × 100
+```
 
-((22.16 - Measured Distance) / 16.26) x 100
+Where:
 
-The calculated water level is
-restricted to a range of 0% to 100%.
+- WL = Calculated water level (%)
+- d = Measured distance (cm)
+- 22.16 = Empty reference distance (cm)
+- 5.90 = Full reference distance (cm)
+- 16.26 = Calibrated distance span (cm)
+
+For valid distance measurements, the
+calculated water level is restricted
+to a range of 0% to 100%.
 
 | Reference Condition | Distance | Calculated Water Level |
 |---|---:|---:|
@@ -366,7 +419,8 @@ restricted to a range of 0% to 100%.
 | Above empty reference distance | Greater than 22.16 cm | Clamped to 0% |
 
 These values describe the behavior
-of the configured conversion formula.
+of the configured conversion formula
+for valid sensor measurements.
 
 A displayed water level of 100%
 represents the calibrated maximum
@@ -419,17 +473,27 @@ one-liter reference collections.
 
 ### Mean Pulses per Liter
 
-Mean Pulses per Liter =
+```text
+PPL = (454 + 470 + 465) / 3
 
-(454 + 470 + 465) / 3
-
-Mean Pulses per Liter = 463
+PPL = 463 pulses/L
+```
 
 ### Calibration Factor
 
-Calibration Factor = 463 / 60
+```text
+K = PPL / 60
 
-Calibration Factor = 7.7167
+K = 463 / 60
+
+K = 7.7167 Hz per (L/min)
+```
+
+Where:
+
+- PPL = Mean pulses per liter
+- K = Flow sensor calibration factor
+- 60 = Number of seconds per minute
 
 These calibration records were
 used to configure the firmware.
@@ -533,39 +597,43 @@ reference volumes.
 
 ### Trial 1
 
-Reference Volume = 500 mL
-
-Initial Accumulated Volume = 0.000 L
-
-Final Accumulated Volume = 0.438 L
+- Reference Volume: 500 mL
+- Initial Accumulated Volume: 0.000 L
+- Final Accumulated Volume: 0.438 L
 
 ### Step 1: Calculate Measured Volume
 
-Measured Volume =
+```text
+V = (Final Volume - Initial Volume) × 1000
 
-(0.438 - 0.000) x 1000
+V = (0.438 - 0.000) × 1000
 
-Measured Volume = 438 mL
+V = 438 mL
+```
 
 ### Step 2: Calculate Absolute Error
 
-Absolute Error = |438 - 500|
+```text
+AE = |438 - 500|
 
-Absolute Error = 62 mL
+AE = 62 mL
+```
 
 ### Step 3: Calculate Percentage Error
 
-Percentage Error =
+```text
+APE = (62 / 500) × 100
 
-(62 / 500) x 100
-
-Percentage Error = 12.40%
+APE = 12.40%
+```
 
 ### Step 4: Calculate Measurement Agreement
 
-Agreement = 100% - 12.40%
+```text
+MA = 100 - 12.40
 
-Agreement = 87.60%
+MA = 87.60%
+```
 
 ---
 
@@ -659,7 +727,7 @@ source of measurement error.
 ## 21. Flow Rate Accuracy Testing Status
 
 The water flow sensor successfully
-displayed changing flow rates
+generated changing flow rate readings
 during functional testing.
 
 However, collection time was not
@@ -671,12 +739,12 @@ flow rate in liters per minute
 could not be calculated for
 these trials.
 
-| Evaluation Category | Status |
-|---|---|
-| Water Flow Detection | Functionally demonstrated |
-| Accumulated Water Volume Comparison | Conducted |
-| Independent Flow Rate Accuracy | Not yet established |
-| Long-Term Flow Measurement Stability | Not formally evaluated |
+| Evaluation Category | Recorded Result | Status |
+|---|---|---|
+| Water Flow Detection | Positive and zero-flow conditions demonstrated | PASS |
+| Accumulated Water Volume Comparison | Five independent volume trials conducted | COMPLETED |
+| Independent Flow Rate Accuracy | Collection duration was not recorded | NOT VERIFIED |
+| Long-Term Flow Measurement Stability | Formal continuous testing not documented | NOT VERIFIED |
 
 The 90.86% mean volume agreement
 must not be presented as an
@@ -769,26 +837,37 @@ requires measurement performance
 to be evaluated against suitable
 reference measurements.
 
-However, formally approved numerical
-acceptance tolerances were not
-established in the available
+Formal numerical acceptance tolerances
+were not established in the available
 testing records.
 
-| Evaluation | Recorded Status |
-|---|---|
-| Ultrasonic Functional Operation | Demonstrated |
-| Ultrasonic Distance Comparison | Completed |
-| Water Flow Functional Operation | Demonstrated |
-| Water Flow Calibration | Completed |
-| Water Volume Comparison | Completed |
-| Independent Flow Rate Accuracy | Pending |
-| Formal Accuracy Acceptance | Pending Approved Tolerances |
-| Certified Measurement Accuracy | Not Established |
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Ultrasonic Functional Operation | Distance measurements successfully generated | PASS |
+| Ultrasonic Distance Comparison | Six comparison trials conducted | COMPLETED |
+| Water Flow Functional Operation | Water movement and no-flow conditions detected | PASS |
+| Water Flow Calibration | Three one-liter calibration trials conducted | COMPLETED |
+| Water Volume Comparison | Five independent comparison trials conducted | COMPLETED |
+| Independent Water Level Percentage Accuracy | Separate reference percentage testing unavailable | NOT VERIFIED |
+| Independent Flow Rate Accuracy | Timed reference comparison unavailable | NOT VERIFIED |
+| Formal Accuracy Acceptance | Numerical acceptance tolerances not established | NOT VERIFIED |
+| Certified Measurement Accuracy | Certified reference testing not conducted | NOT VERIFIED |
+| Long-Term Sensor Reliability | Formal continuous testing not documented | NOT VERIFIED |
+
+Completed measurement comparisons
+provide preliminary performance
+information under controlled
+prototype testing conditions.
 
 Completion of a comparison test
 does not automatically indicate
 that the measurement satisfies
 a formal acceptance tolerance.
+
+Functional PASS classifications
+apply only to demonstrated sensor
+operation and do not represent
+certified measurement accuracy.
 
 ---
 
