@@ -335,16 +335,43 @@ to a range of 0% to 100%.
 
 ### 10.6 Water Level Testing Record
 
-| Trial | Reference Distance (cm) | Sensor Distance (cm) | Reference Level (%) | Sensor Level (%) | Error | Result |
-|---|---|---|---|---|---|---|
-| 1 | Pending | Pending | Pending | Pending | Pending | Pending |
-| 2 | Pending | Pending | Pending | Pending | Pending | Pending |
-| 3 | Pending | Pending | Pending | Pending | Pending | Pending |
-| 4 | Pending | Pending | Pending | Pending | Pending | Pending |
-| 5 | Pending | Pending | Pending | Pending | Pending | Pending |
+**Testing Date:** November 29, 2026
 
-Actual measurements must be recorded
-during independent verification testing.
+The ultrasonic sensor was evaluated by comparing
+manual reference distances with the mean distance
+readings recorded through the Arduino Serial Monitor.
+
+| Trial | Reference Distance (cm) | Mean Sensor Distance (cm) | Absolute Error (cm) | Agreement | Result |
+|---|---:|---:|---:|---:|---|
+| 1 | 15.00 | 15.378 | 0.378 | 97.48% | Completed |
+| 2 | 12.00 | 12.293 | 0.293 | 97.56% | Completed |
+| 3 | 9.70 | 9.210 | 0.490 | 94.95% | Completed |
+| 4 | 19.00 | 19.267 | 0.267 | 98.60% | Completed |
+| 5 | 3.90 | 3.297 | 0.603 | 84.53% | Outside calibrated range |
+| 6 | 6.00 | 5.907 | 0.093 | 98.44% | Completed |
+
+#### Testing Summary
+
+- Total number of trials: 6
+- Trials within the calibrated range: 5
+- Trials outside the calibrated range: 1
+- Mean agreement across all trials: 95.26%
+- Mean agreement within the calibrated range: 97.40%
+- Testing status: Completed
+
+Trial 5 produced less consistent readings because
+the reference distance was outside the calibrated
+operating range of 5.90 cm to 22.16 cm.
+
+The results represent preliminary ultrasonic
+distance agreement rather than independently
+certified water level percentage accuracy.
+
+Formal pass or fail classification requires an
+established measurement acceptance tolerance.
+
+For detailed measurements and analysis, refer to
+[Sensor Accuracy Testing](sensor-accuracy-testing.md).
 
 ---
 
