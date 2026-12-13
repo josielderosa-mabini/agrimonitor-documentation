@@ -51,21 +51,31 @@ The connectivity and reliability testing aims to:
 | Testing Location | Daet, Camarines Norte |
 | Testing Environment | Controlled residential prototype setup |
 | Microcontroller | ESP32 |
+| Water Level Sensor | HC-SR04 |
+| Water Flow Sensor | YF-S201 |
+| Signal Voltage Conversion | 4-channel HV/LV logic level converter |
+| Breadboard Quantity | 1 |
 | Wireless Technology | 2.4 GHz Wi-Fi |
 | Network Configuration | WiFiManager |
 | Network Types | Home Wi-Fi and mobile hotspot |
 | Cloud Platform | Firebase |
 | Database | Firebase Realtime Database |
 | Authentication | Firebase Authentication |
-| Communication Security | HTTPS and TLS |
+| Communication Security | HTTPS/TLS |
 | Web Hosting | GitHub Pages |
-| Power Supply | 5V USB power adapter |
+| Power Supply | 5V 2.4A USB power adapter |
 | Viewing Devices | Computer and mobile phone |
 | Monitoring Tool | Arduino Serial Monitor |
 
 The testing environment represents
-controlled prototype conditions rather
-than actual agricultural field conditions.
+controlled prototype conditions
+rather than actual agricultural
+field conditions.
+
+The USB power adapter rating
+represents its labeled output
+capacity rather than measured
+system current consumption.
 
 ---
 
@@ -124,18 +134,29 @@ internet connectivity.
 | Automatic Wi-Fi Reconnection | Enabled |
 | Cloud Communication | HTTPS/TLS |
 | Time Synchronization | NTP |
+| NTP Synchronization Timeout | 60 seconds |
 | Database Path | /sensorData |
-| Sensor Sampling Interval | Approximately 1 second |
-| Firebase Upload Interval | Approximately 5 seconds |
-| Dashboard Stale-Data Threshold | Approximately 20 seconds |
+| Sensor Measurement Interval | 1 second |
+| Firebase Upload Interval | 5 seconds |
+| Dashboard Stale-Data Threshold | Approximately 20 seconds as documented |
 | Local Diagnostic Server | HTTP port 80 |
+| Serial Monitoring | 115200 baud |
 
 The configuration values describe
 the implemented firmware and
 documented application behavior.
 
-They do not represent independently
-measured network performance.
+Firebase transmission attempts
+are scheduled approximately every
+five seconds when the required
+network, authentication, sensor
+data, and database operation
+conditions are satisfied.
+
+The configured values do not
+represent independently measured
+network performance or guaranteed
+communication response times.
 
 ---
 
@@ -227,13 +248,33 @@ flowchart TD
 
 ### 7.4 Testing Status
 
-Normal wireless connectivity:
-Functionally demonstrated.
+| Evaluation | Verification Status |
+|---|---|
+| Normal Wi-Fi Connectivity | PASS |
+| Mobile Hotspot Connectivity | PASS |
+| Complete WiFiManager Configuration Behavior | PARTIALLY VERIFIED |
+| Configuration Portal Operation | NOT VERIFIED |
+| Saved Credential Recovery | NOT VERIFIED |
+| Incorrect Password Handling | NOT VERIFIED |
+| Connection Timeout Verification | NOT VERIFIED |
+| Configuration Portal Timeout Verification | NOT VERIFIED |
 
-Complete configuration portal testing,
-incorrect password testing, and
-timeout verification:
-PENDING COMPLETE VERIFICATION.
+Normal wireless connectivity
+was functionally demonstrated
+during prototype testing.
+
+The firmware includes WiFiManager
+configuration and automatic
+reconnection mechanisms.
+
+However, dedicated testing
+records for all configuration
+portal functions and failure
+conditions are unavailable.
+
+The implementation of these
+features does not establish
+complete functional verification.
 
 ---
 
@@ -355,14 +396,40 @@ to Firebase Realtime Database.
 
 ### 10.3 Monitoring Data Fields
 
-| Field | Description |
-|---|---|
-| distance | Ultrasonic distance measurement |
-| waterLevel | Calculated water level percentage |
-| flowRate | Water flow rate in L/min |
-| totalWater | Accumulated water volume in liters |
-| status | Detected water flow condition |
-| lastUpdated | Server-generated update timestamp |
+| Field | Data Type | Description |
+|---|---|---|
+| distance | Number | Ultrasonic distance measurement in centimeters |
+| waterLevel | Number | Calculated water level percentage based on the calibrated water height range |
+| flowRate | Number | Calculated water flow rate in liters per minute |
+| totalWater | Number | Estimated accumulated water volume during the current operating session |
+| status | String | FLOWING or NO FLOW |
+| lastUpdated | Number | Firebase server-generated timestamp in milliseconds since Unix epoch |
+
+The current implementation
+maintains the latest available
+monitoring record under the
+/sensorData database path.
+
+Each successful upload replaces
+the previous monitoring record.
+
+The accumulated water volume
+resets when the ESP32 restarts.
+
+Invalid ultrasonic measurements
+may produce unavailable distance
+and water level values.
+
+Firebase Realtime Database may
+remove fields assigned null values.
+
+During communication interruptions,
+the database may retain the last
+successfully uploaded record.
+
+The retained record does not
+necessarily represent the current
+physical irrigation condition.
 
 ### 10.4 Recorded Results
 
@@ -528,14 +595,27 @@ flowchart TD
 
 ### 13.4 Testing Interpretation
 
+| Evaluation | Verification Status |
+|---|---|
+| Device Disconnection Detection | PASS |
+| Device Reconnection Detection | PASS |
+| Status Update Without Manual Refresh | PASS |
+| Exact Stale-Data Threshold Timing | NOT VERIFIED |
+| Missing Timestamp Handling | NOT VERIFIED |
+| Invalid Timestamp Handling | NOT VERIFIED |
+| Repeated Stale-Data Detection Testing | NOT VERIFIED |
+
 The recorded disconnection test
 demonstrated a change in the
 dashboard connection status.
 
-However, the exact stale-data
-threshold timing and missing
-timestamp behavior were not
-independently verified.
+The documented stale-data threshold
+is approximately 20 seconds.
+
+However, the actual elapsed
+time between the interruption
+and displayed status change
+was not formally measured.
 
 A stale-data indication means
 that recent monitoring information
@@ -545,6 +625,9 @@ It does not independently identify
 whether the cause is power loss,
 Wi-Fi interruption, authentication
 failure, or cloud service failure.
+
+Complete stale-data handling
+remains partially verified.
 
 ---
 
@@ -648,13 +731,37 @@ in the monitoring history.
 
 ### 15.4 Testing Status
 
+| Evaluation | Verification Status |
+|---|---|
+| General Device Disconnection Detection | PASS |
+| General Device Reconnection and Recovery | PASS |
+| Dashboard Status Recovery Without Manual Refresh | PASS |
+| Controlled Router Interruption | NOT VERIFIED |
+| Controlled Internet-Only Interruption | NOT VERIFIED |
+| Local Sensor Processing During Network Interruption | NOT VERIFIED |
+| Repeated Automatic Network Recovery | NOT VERIFIED |
+| Exact Network Recovery Duration | NOT VERIFIED |
+| Permanent Offline Data Buffering | NOT APPLICABLE |
+
 General device disconnection
-and recovery were demonstrated.
+and monitoring recovery were
+successfully demonstrated.
+
+However, these observations
+do not establish successful
+recovery from every possible
+network interruption scenario.
 
 Separate controlled router
 interruption, internet-only
-interruption, and offline data
-recovery tests remain pending.
+interruption, and repeated
+network recovery testing
+remain unverified.
+
+Permanent offline measurement
+buffering and historical data
+backfilling are not implemented
+in the current prototype.
 
 ---
 
@@ -711,12 +818,58 @@ were not formally measured.
 ## 17. Local Diagnostic Connectivity
 
 The ESP32 firmware includes
-a local HTTP diagnostic server.
+a local HTTP diagnostic server
+operating on port 80.
+
+### 17.1 Local Endpoints
 
 | Endpoint | Function |
 |---|---|
 | / | Device availability message |
 | /data | Latest sensor information in JSON format |
+
+### 17.2 Recorded Development Evidence
+
+During initial connectivity
+development, the ESP32 local
+HTTP root endpoint was accessed
+using the following assigned
+local IP address:
+
+    192.168.1.25
+
+The recorded device response was:
+
+    AgriMonitor ESP32 is Online!
+
+The assigned local IP address
+represents the development
+network configuration and
+may change when the ESP32
+connects to another network.
+
+### 17.3 Endpoint Verification
+
+| Evaluation | Verification Status |
+|---|---|
+| Initial Local HTTP Root Endpoint | PASS |
+| Final Firmware Root Endpoint Retesting | NOT VERIFIED |
+| Local HTTP Sensor Data Endpoint | NOT VERIFIED |
+| Complete Final-Version Endpoint Verification | NOT VERIFIED |
+
+The initial development test
+demonstrated functional local
+HTTP communication.
+
+The final firmware includes
+both the root endpoint and
+the sensor data endpoint.
+
+However, complete final-version
+endpoint testing was not
+independently established.
+
+### 17.4 Local Communication Security
 
 The local diagnostic server
 is intended for troubleshooting
@@ -728,52 +881,83 @@ requires network reachability
 between the viewing device
 and ESP32.
 
-The local endpoint does not
-implement the same authentication
-and TLS protections as the
-Firebase communication path.
+The local HTTP interface does
+not implement authentication
+or HTTPS encryption.
 
-It should not be exposed
-directly to the public internet.
+The sensor data endpoint
+permits cross-origin requests
+through its configured CORS
+response header.
 
-The root endpoint was used
-during initial connectivity
-development.
-
-Complete final-version endpoint
-and access-control testing
-remains recommended.
+The local diagnostic interface
+should not be directly exposed
+to the public internet.
 
 ---
 
 ## 18. Communication Timing Configuration
 
+### 18.1 Configured Timing Values
+
 | Process | Configured Behavior |
 |---|---|
-| Sensor sampling | Approximately every 1 second |
-| Sensor processing | Approximately every 1 second |
-| Firebase upload | Approximately every 5 seconds |
-| Dashboard update | Based on received Firebase updates |
-| Stale-data detection | Approximately 20 seconds |
-| Wi-Fi connection timeout | 20 seconds |
-| Configuration portal timeout | 180 seconds |
+| Sensor Sampling | 1-second configured interval |
+| Sensor Processing | 1-second configured interval |
+| Firebase Upload | 5-second configured interval |
+| Dashboard Update | Based on received Firebase updates |
+| Stale-Data Detection | Approximately 20 seconds as documented |
+| Wi-Fi Connection Timeout | 20 seconds |
+| Configuration Portal Timeout | 180 seconds |
+| NTP Synchronization Timeout | 60 seconds |
 
-These values describe the
-configured communication behavior.
+### 18.2 Timing Verification
+
+| Evaluation | Verification Status |
+|---|---|
+| Functional Sensor Data Updates | PASS |
+| Functional Firebase Uploads | PASS |
+| Functional Dashboard Synchronization | PASS |
+| Actual Sensor Sampling Interval | NOT VERIFIED |
+| Actual Firebase Upload Interval | NOT VERIFIED |
+| Actual Stale-Data Detection Duration | NOT VERIFIED |
+| End-to-End Communication Latency | NOT VERIFIED |
+| Actual Network Recovery Duration | NOT VERIFIED |
+| Actual Alert Response Time | NOT VERIFIED |
+
+The configured intervals describe
+the intended firmware scheduling
+and documented application
+behavior.
 
 They do not establish guaranteed
 end-to-end response times.
 
-Actual timing may be affected by:
+Actual communication timing
+may be affected by:
 
 - Wireless signal quality.
 - Internet connection speed.
 - Network congestion.
 - Firebase communication delays.
 - Authentication processing.
+- Pending database operations.
 - Browser processing.
 - Device initialization.
 - Temporary service interruptions.
+
+The Firebase lastUpdated value
+represents a server-generated
+update timestamp.
+
+It does not independently
+identify the original sensor
+measurement time.
+
+Additional synchronized timing
+measurements are required
+to establish actual end-to-end
+communication latency.
 
 ---
 
@@ -822,59 +1006,130 @@ and long-duration testing.
 ## 20. Proposed Reliability Measurement Methods
 
 The following methods are
-recommended for future
-quantitative reliability testing.
+recommended for future quantitative
+reliability testing.
 
 ### 20.1 System Availability
 
-Availability (%) =
+```text
+Availability (%) = (OT / TT) x 100
+```
 
-(Operational Time / Total Observation Time) x 100
+Where:
+
+- OT = Operational time.
+- TT = Total observation time.
+
+The criteria for operational
+and unavailable conditions
+must be defined before testing.
 
 ### 20.2 Upload Success Rate
 
-Upload Success Rate (%) =
+```text
+USR (%) = (SU / TU) x 100
+```
 
-(Successful Upload Attempts / Total Upload Attempts) x 100
+Where:
+
+- USR = Upload success rate.
+- SU = Successful upload attempts.
+- TU = Total upload attempts.
 
 ### 20.3 Upload Failure Rate
 
-Upload Failure Rate (%) =
+```text
+UFR (%) = (FU / TU) x 100
+```
 
-(Failed Upload Attempts / Total Upload Attempts) x 100
+Where:
+
+- UFR = Upload failure rate.
+- FU = Failed upload attempts.
+- TU = Total upload attempts.
+
+Upload attempts must be
+classified using their final
+recorded outcomes.
 
 Upload failure rate must not
-be treated as network packet
-loss without packet-level
-measurement.
+be interpreted as network
+packet-loss rate without
+packet-level measurement.
 
 ### 20.4 Mean Recovery Time
 
-Mean Recovery Time =
+```text
+MRT = Sum of Recovery Durations / n
+```
 
-Sum of Recorded Recovery Durations /
-Number of Recovery Trials
+Where:
+
+- MRT = Mean recovery time.
+- n = Number of completed recovery trials.
+
+Recovery duration must be
+measured from a consistently
+defined starting condition
+until monitoring operation
+successfully resumes.
+
+Unsuccessful recovery trials
+must be documented separately.
 
 ### 20.5 End-to-End Latency
 
-End-to-End Latency =
+```text
+L = Td - Ts
+```
 
-Dashboard Update Time - Sensor Measurement Time
+Where:
+
+- L = End-to-end latency.
+- Td = Dashboard update time.
+- Ts = Original sensor measurement time.
 
 Accurate latency measurement
 requires synchronized timestamps
 or another suitable timing method.
 
+The Firebase server timestamp
+alone is insufficient to
+establish complete sensor-to-dashboard
+communication latency.
+
 ### 20.6 Alert Response Time
 
-Alert Response Time =
+```text
+ART = Ta - Tc
+```
 
-Alert Display Time - Warning Condition Detection Time
+Where:
 
-The timing reference must
-be clearly defined before testing.
+- ART = Alert response time.
+- Ta = Alert display time.
+- Tc = Warning condition detection time.
 
-These formulas are proposed
+The warning condition detection
+point must be consistently
+defined before testing.
+
+### 20.7 Measurement Requirements
+
+Quantitative reliability testing
+requires:
+
+- Defined testing conditions.
+- Recorded observation periods.
+- Consistent timing references.
+- Recorded successful and failed operations.
+- Repeated testing trials.
+- Documented interruption events.
+- Nonzero denominators for percentage calculations.
+- Clearly defined acceptance criteria.
+
+The formulas presented in
+this section are proposed
 measurement methods.
 
 No quantitative reliability
@@ -927,12 +1182,28 @@ and water safety conditions.
 
 ### 21.4 Testing Status
 
-Status: PENDING
+| Proposed Evaluation | Verification Status |
+|---|---|
+| 30-Minute Stability Test | NOT VERIFIED |
+| 1-Hour Continuous Operation Test | NOT VERIFIED |
+| 4-Hour Extended Operation Test | NOT VERIFIED |
+| 24-Hour Continuous Operation Test | NOT VERIFIED |
+| Quantitative System Availability | NOT VERIFIED |
+| Long-Duration Power Stability | NOT VERIFIED |
 
 Formal long-duration system
 reliability testing has not
 been established in the
 available project records.
+
+The proposed testing durations
+must not be interpreted as
+completed observation periods.
+
+Successful short-term functional
+operation does not establish
+continuous system availability
+or long-term reliability.
 
 ---
 
@@ -948,37 +1219,90 @@ available project records.
 | NET-06 | Device reconnection | Monitoring operation resumed | PASS |
 | NET-07 | Independent power operation | Monitoring continued with laptop off | PASS |
 | NET-08 | Normal secure communication | NTP, TLS, and Firebase communication demonstrated | PASS |
-| NET-09 | WiFiManager portal verification | Complete configuration test record unavailable | PENDING |
-| NET-10 | Controlled network interruption | Separate router and internet interruption records unavailable | PENDING |
-| NET-11 | Stale-data timing | Exact detection duration not measured | PENDING |
-| NET-12 | Recovery time measurement | Exact recovery duration not measured | PENDING |
-| NET-13 | End-to-end latency | Formal measurements unavailable | PENDING |
-| NET-14 | Upload success and failure rates | Quantitative records unavailable | PENDING |
-| NET-15 | Continuous operation reliability | Formal long-duration records unavailable | PENDING |
+| NET-09 | WiFiManager portal verification | Complete configuration test record unavailable | NOT VERIFIED |
+| NET-10 | Controlled network interruption | Separate router and internet interruption records unavailable | NOT VERIFIED |
+| NET-11 | Stale-data timing | Exact detection duration not measured | NOT VERIFIED |
+| NET-12 | Recovery time measurement | Exact recovery duration not measured | NOT VERIFIED |
+| NET-13 | End-to-end latency | Formal measurements unavailable | NOT VERIFIED |
+| NET-14 | Upload success and failure rates | Quantitative records unavailable | NOT VERIFIED |
+| NET-15 | Continuous operation reliability | Formal long-duration records unavailable | NOT VERIFIED |
+
+The test identifiers in this
+document represent grouped
+connectivity and reliability
+result entries.
+
+They are not necessarily
+identical to the test identifiers
+defined in the original
+System Testing Plan.
+
+The recorded results summarize
+existing development and
+implementation observations
+rather than additional
+independent experiments.
 
 ---
 
 ## 23. Testing Status Summary
 
-| Status | Number of Test Cases |
+### 23.1 Verification Status Distribution
+
+| Verification Status | Number of Listed Evaluations |
 |---|---:|
-| Total Listed Connectivity and Reliability Tests | 15 |
-| Recorded Functional Passes | 8 |
-| Recorded Final Failures | 0 |
-| Pending Complete Verification | 7 |
+| Total Listed Evaluations | 15 |
+| PASS | 8 |
+| PARTIALLY VERIFIED | 0 |
+| NOT VERIFIED | 7 |
+| Recorded Final FAIL | 0 |
 
-The classifications are based
-on available development and
-implementation observations.
+### 23.2 Verification Status Interpretation
 
-Some observations overlap with
-hardware, software, and integration
-testing records.
+| Status | Interpretation |
+|---|---|
+| PASS | The specified functional behavior was demonstrated in the available testing records |
+| PARTIALLY VERIFIED | Some required behavior was demonstrated but complete verification remains unavailable |
+| NOT VERIFIED | Sufficient testing evidence or quantitative measurements are unavailable |
+| FAIL | The specified test condition was evaluated and did not meet its expected result |
+| NOT APPLICABLE | The evaluation does not apply to the implemented prototype scope |
+
+### 23.3 Overall Connectivity and Reliability Interpretation
+
+The available testing records
+demonstrate functional wireless
+connectivity, cloud communication,
+remote monitoring, device
+disconnection detection,
+monitoring recovery, and
+independent power operation.
+
+However, comprehensive connectivity
+and reliability evaluation
+remains partially verified.
+
+The status distribution applies
+only to the 15 grouped result
+entries listed in Section 22.
+
+Additional subsection evaluations
+are not counted separately
+in this summary.
+
+Some recorded observations
+overlap with hardware, software,
+and integration testing records.
+
+The absence of recorded final
+failures does not establish
+that the system is free from
+communication defects.
 
 The number of functional passes
-must not be interpreted as a
-system availability percentage
-or quantitative reliability rating.
+must not be interpreted as
+a system availability percentage,
+upload success rate, or
+quantitative reliability rating.
 
 ---
 
@@ -1054,36 +1378,164 @@ before publishing evidence.
 
 ## 27. Connectivity and Reliability Limitations
 
-The testing activities have
-the following limitations:
+### 27.1 Testing Environment Limitations
 
 - Testing was conducted under
-  controlled prototype conditions.
+  controlled residential prototype
+  conditions.
+
 - Agricultural field network
-  coverage was not formally evaluated.
+  coverage was not formally
+  evaluated.
+
 - Maximum wireless operating
   range was not measured.
-- Wireless signal strength was
-  not systematically recorded.
+
+- Wireless signal strength
+  was not systematically
+  recorded.
+
+### 27.2 Communication Performance Limitations
+
+- Actual sensor measurement
+  intervals were not formally
+  measured.
+
+- Actual Firebase upload
+  intervals were not formally
+  measured.
+
 - End-to-end latency was not
-  formally measured.
-- Packet-loss rate was not established.
-- Upload success rate was not
-  quantitatively evaluated.
-- Exact recovery duration was
-  not formally measured.
+  established.
+
+- Packet-loss rate was not
+  established.
+
+- Upload success and failure
+  rates were not quantitatively
+  evaluated.
+
+- Actual alert response time
+  was not formally measured.
+
+### 27.3 Network Recovery Limitations
+
+- Complete WiFiManager portal
+  behavior remains unverified.
+
+- Incorrect network credential
+  handling remains unverified.
+
+- Separate controlled router
+  interruption testing remains
+  unverified.
+
+- Separate internet-only
+  interruption testing remains
+  unverified.
+
+- Exact stale-data detection
+  duration was not formally
+  measured.
+
+- Exact network recovery
+  duration was not formally
+  measured.
+
+- Repeated recovery success
+  rates were not established.
+
+### 27.4 Data Management Limitations
+
+- Firebase maintains the
+  latest available monitoring
+  record.
+
+- Permanent historical sensor
+  data storage is not implemented.
+
+- Permanent offline measurement
+  buffering is not implemented.
+
+- Missed measurements are not
+  automatically retransmitted.
+
+- Accumulated water volume
+  resets when the ESP32
+  restarts.
+
+- Previously uploaded data
+  may remain available during
+  communication interruptions.
+
+### 27.5 Power and Reliability Limitations
+
 - Long-duration system availability
   was not established.
+
 - Continuous power stability
   was not formally evaluated.
-- Offline historical data buffering
+
+- Actual electrical current
+  consumption was not measured.
+
+- Backup power operation
   is not implemented.
-- Cloud monitoring depends on
-  internet and Firebase availability.
-- Negative TLS and authentication
-  testing remain incomplete.
-- Automatic irrigation control
-  is outside the implemented scope.
+
+- Formal long-duration reliability
+  testing was not conducted.
+
+### 27.6 Security Limitations
+
+- Negative TLS certificate
+  testing remains unverified.
+
+- Invalid authentication
+  testing remains unverified.
+
+- Complete unauthorized
+  database access testing
+  remains unverified.
+
+- Local HTTP endpoints do
+  not implement authentication
+  or HTTPS encryption.
+
+- Complete final-version local
+  endpoint testing remains
+  unverified.
+
+- Firebase API key configuration
+  requires continued security
+  review.
+
+### 27.7 Deployment Limitations
+
+Cloud monitoring depends on
+stable electrical power,
+compatible Wi-Fi connectivity,
+internet availability, valid
+authentication, and Firebase
+service availability.
+
+The prototype is intended
+for controlled testing and
+academic demonstration.
+
+Automatic irrigation control
+is outside the implemented
+project scope.
+
+The recorded functional
+results do not establish
+guaranteed communication
+availability, uninterrupted
+monitoring, or long-term
+agricultural reliability.
+
+Further quantitative testing
+and agricultural field
+evaluation are required.
 
 ---
 
@@ -1115,16 +1567,50 @@ currently implemented features.
 
 ## 29. Related Documentation
 
+### Project Documentation
+
+- [Project Overview](../01-project-documentation/project-overview.md)
+- [Project Objectives](../01-project-documentation/project-objectives.md)
+- [Scope and Limitations](../01-project-documentation/scope-and-limitations.md)
+- [IoT Technical Justification](../01-project-documentation/iot-technical-justification.md)
+
+### System Architecture
+
+- [System Architecture](../02-system-architecture/system-architecture.md)
+- [Data Flow Diagram](../02-system-architecture/data-flow-diagram.md)
+- [Hardware Wiring Diagram](../02-system-architecture/hardware-wiring-diagram.md)
+- [System Process Flowchart](../02-system-architecture/system-process-flowchart.md)
+
+### Hardware Documentation
+
+- [Hardware Specifications](../03-hardware-documentation/hardware-specifications.md)
+- [Microcontroller Documentation](../03-hardware-documentation/microcontroller-documentation.md)
+- [Sensor Calibration](../03-hardware-documentation/sensor-calibration.md)
+
+### Technical Implementation
+
+- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
+- [Web Application Implementation](../04-technical-implementation/web-application-implementation.md)
+- [Database Implementation](../04-technical-implementation/database-implementation.md)
+- [Communication and Connectivity](../04-technical-implementation/communication-and-connectivity.md)
+- [System Integration](../04-technical-implementation/system-integration.md)
+- [Security Implementation](../04-technical-implementation/security-implementation.md)
+
+### Testing and Evaluation
+
 - [System Testing Plan](system-testing-plan.md)
 - [Hardware Testing Results](hardware-testing-results.md)
 - [Sensor Accuracy Testing](sensor-accuracy-testing.md)
 - [Software Testing Results](software-testing-results.md)
 - [Integration Testing Results](integration-testing-results.md)
-- [System Architecture](../02-system-architecture/system-architecture.md)
-- [Communication and Connectivity](../04-technical-implementation/communication-and-connectivity.md)
-- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
-- [Database Implementation](../04-technical-implementation/database-implementation.md)
-- [Security Implementation](../04-technical-implementation/security-implementation.md)
+
+### System Repository
+
+https://github.com/josielderosa-mabini/agrimonitor
+
+### Deployed Web Application
+
+https://josielderosa-mabini.github.io/agrimonitor/index.html
 
 ---
 
@@ -1174,22 +1660,61 @@ operated using home Wi-Fi,
 a mobile hotspot, and an
 independent USB power supply.
 
-Normal secure communication
-using time synchronization,
+Normal secure cloud communication
+using network time synchronization,
 TLS certificate verification,
 and Firebase Authentication
 was also demonstrated.
 
+The connectivity and reliability
+testing summary contains 15
+grouped evaluation entries.
+
+Eight functional evaluations
+were classified as PASS,
+while seven evaluations
+remain NOT VERIFIED.
+
 The recorded results support
-the functional feasibility of
-AgriMonitor as a remotely
+the functional feasibility
+of AgriMonitor as a remotely
 accessible IoT-based irrigation
 monitoring prototype.
 
-Additional quantitative reliability
+However, the configured
+communication intervals do
+not represent independently
+measured response times.
+
+Actual system availability,
+upload success rates, packet
+loss, end-to-end latency,
+recovery duration, and
+long-duration reliability
+were not quantitatively
+established.
+
+Complete WiFiManager configuration,
+controlled network interruption,
+and comprehensive security
+testing also require additional
+verification.
+
+Overall Connectivity and
+Reliability Evaluation Status:
+
+PARTIALLY VERIFIED
+
+Further quantitative reliability
 testing, extended operation
 testing, network performance
 measurement, and agricultural
 field evaluation are necessary
 to establish comprehensive
 system reliability.
+
+The current prototype demonstrates
+functional IoT communication
+and monitoring capabilities
+within its documented academic
+implementation scope.
