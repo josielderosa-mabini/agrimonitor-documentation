@@ -94,53 +94,144 @@ in irrigation conditions over time.
 
 ## 5. Affected Stakeholders
 
-| Stakeholder | Identified Concern |
+| Stakeholder | Potential Concern |
 |---|---|
 | Small-Scale Farmers | Time and effort required for manual monitoring |
 | Farm Owners | Limited access to updated irrigation information |
 | Farm Workers | Dependence on physical inspection |
 | Irrigation Personnel | Difficulty identifying water supply interruptions |
 
-These stakeholders represent the intended users
-and potential beneficiaries of the proposed system.
+These stakeholders represent the
+intended users and potential
+beneficiaries of AgriMonitor.
+
+The identified concerns are based
+on the general characteristics
+of traditional manual irrigation
+monitoring.
+
+They do not represent findings
+from formal stakeholder interviews
+or surveys.
+
+No specific farm owner or external
+agricultural deployment partner
+was identified in the documented
+prototype implementation.
+
+Further stakeholder evaluation
+is necessary to establish actual
+user needs, satisfaction, and
+agricultural effectiveness.
+
+---
 
 ## 6. Proposed Solution
 
-AgriMonitor introduces an IoT-based irrigation monitoring
-system that integrates sensors, a microcontroller,
-wireless communication, cloud services, and a
-web-based application.
+AgriMonitor introduces an IoT-based
+irrigation monitoring system that
+integrates sensors, a microcontroller,
+wireless communication, cloud
+services, and a web-based application.
 
-The system uses the following components:
+### 6.1 Hardware Solution
 
-- HC-SR04 ultrasonic sensor for water level monitoring.
-- YF-S201 water flow sensor for flow rate measurement.
-- ESP32 microcontroller for sensor data processing.
-- Logic level converter for signal voltage compatibility.
-- WiFiManager for wireless network configuration.
-- Firebase Realtime Database for cloud data integration.
-- Web-based dashboard for monitoring information.
-- Web-based alerts for identified irrigation conditions.
+| Component | Function |
+|---|---|
+| ESP32 Development Board | Sensor data processing and wireless communication |
+| HC-SR04 Ultrasonic Sensor | Water level monitoring |
+| YF-S201 Water Flow Sensor | Water flow and accumulated volume measurement |
+| 4-Channel HV/LV Logic Level Converter | Signal voltage compatibility |
+| Breadboard and Jumper Wires | Temporary electrical connections |
+| 5V 2.4A USB Power Adapter | Independent prototype operation |
+| Water Container, PVC Hose, and Fittings | Controlled irrigation monitoring environment |
 
-The ESP32 reads sensor measurements every second and
-uploads the latest available readings to Firebase every
-five seconds under normal operating conditions.
+The current prototype uses one
+breadboard for hardware integration.
 
-Users can access the monitoring information through
-the AgriMonitor web application using a compatible
+### 6.2 Software Solution
+
+| Technology | Function |
+|---|---|
+| Arduino IDE | ESP32 firmware development |
+| WiFiManager | Wireless network configuration |
+| Firebase Authentication | Device and user authentication |
+| Firebase Realtime Database | Cloud data integration |
+| HTML, CSS, and JavaScript | Web-based monitoring and alerts |
+| GitHub Pages | Web application hosting |
+| HTTPS/TLS | Secure cloud communication |
+
+### 6.3 Monitoring Configuration
+
+| Parameter | Configured Value |
+|---|---|
+| Sensor Measurement Interval | 1 second |
+| Firebase Upload Interval | 5 seconds |
+| Empty Container Distance | 22.16 cm |
+| Full Container Distance | 5.90 cm |
+| Flow Calibration Factor | 7.7167 Hz per (L/min) |
+| Pulses per Liter | 463.0 |
+| Low Water Level Warning | Below 25% |
+| No-Flow Monitoring Condition | 0 L/min |
+
+The ESP32 processes sensor
+measurements and transmits the
+latest available monitoring
+information to Firebase.
+
+Firebase transmission attempts
+are scheduled approximately every
+five seconds when the required
+network, authentication, sensor
+data, and database operation
+conditions are satisfied.
+
+Users can access monitoring
+information through the AgriMonitor
+web application using a compatible
 internet-enabled device.
+
+The configured intervals describe
+firmware scheduling rather than
+independently measured communication
+performance.
+
+The system provides monitoring
+information and alerts without
+automatically controlling irrigation
+pumps or valves.
+
+---
 
 ## 7. Problem and Solution Mapping
 
-| Identified Problem | AgriMonitor Solution |
-|---|---|
-| Dependence on manual inspection | Sensor-based monitoring |
-| Limited water level information | Water level percentage display |
-| Difficulty monitoring water flow | Flow rate measurement in liters per minute |
-| Limited water volume information | Accumulated water volume monitoring |
-| Lack of automated alerts | Web-based alert notifications |
-| Limited remote access | Internet-enabled web dashboard |
-| Limited digital monitoring records | Recent monitoring history visualization |
+| Identified Problem | AgriMonitor Solution | Implementation Boundary |
+|---|---|---|
+| Dependence on manual inspection | Sensor-based monitoring | Physical inspection may still be necessary |
+| Limited water level information | Calibrated water level percentage display | Depends on sensor calibration and installation |
+| Difficulty monitoring water flow | Flow rate measurement in liters per minute | Independent flow rate accuracy remains unverified |
+| Limited water volume information | Estimated accumulated water volume | Resets when the ESP32 restarts |
+| Lack of automated alerts | Threshold-based web alerts | Depends on available monitoring data |
+| Limited remote access | Internet-enabled web dashboard | Requires network connectivity |
+| Limited digital monitoring records | Recent monitoring history visualization | Permanent historical storage is not implemented |
+| Limited awareness of device connectivity | Device connection status monitoring | Actual detection and recovery timing remain unverified |
+
+The proposed solutions address
+the identified monitoring concerns
+within the defined prototype scope.
+
+AgriMonitor supports access to
+irrigation information but does
+not completely eliminate the
+need for physical inspection,
+maintenance, or manual intervention.
+
+The implemented solutions do not
+establish verified reductions in
+labor, water consumption, or
+agricultural operating costs.
+
+---
 
 ## 8. Justification of the Proposed System
 
@@ -191,9 +282,20 @@ accumulated water volume.
 
 ### Firebase Realtime Database
 
-Firebase provides cloud-based data integration,
-authentication, and access to updated sensor readings.
+Firebase Realtime Database provides
+a centralized cloud platform for
+storing and synchronizing the
+latest available sensor readings.
 
+The web application retrieves
+monitoring information from the
+database for presentation to
+authorized users.
+
+The current database implementation
+maintains the latest monitoring
+record rather than a permanent
+archive of all sensor measurements.
 ### Web-Based Application
 
 A web-based application allows users to access
@@ -205,6 +307,79 @@ requiring a separate native mobile application.
 WiFiManager allows the ESP32 to connect to different
 compatible wireless networks without requiring
 Wi-Fi credentials to be hardcoded in the firmware.
+
+### Logic Level Converter
+
+The 4-channel HV/LV logic level
+converter supports signal voltage
+compatibility between the sensors
+and the ESP32.
+
+The ESP32 uses 3.3V logic, while
+the connected sensors operate
+using a 5V power supply.
+
+Voltage conversion helps prevent
+incompatible sensor signals from
+being connected directly to the
+ESP32 input pins.
+
+### Firebase Authentication
+
+Firebase Authentication supports
+authenticated device communication
+and authorized user access.
+
+Firebase Realtime Database security
+rules restrict sensor data
+modification to the designated
+device account.
+
+Complete unauthorized access
+testing remains unverified.
+
+### HTTPS/TLS Communication
+
+HTTPS/TLS supports encrypted
+communication between the ESP32
+and Firebase cloud services.
+
+Network time synchronization
+supports TLS certificate validation
+during normal firmware startup.
+
+Successful secure cloud communication
+was demonstrated during prototype
+testing.
+
+### GitHub Pages
+
+GitHub Pages provides web hosting
+for the AgriMonitor application.
+
+The deployed application can be
+accessed through compatible web
+browsers without requiring a
+dedicated native mobile application.
+
+### Independent Power Supply
+
+The prototype uses a 5V 2.4A
+USB power adapter to support
+operation independently of the
+development computer.
+
+Independent monitoring operation
+was successfully demonstrated
+while the development computer
+was turned off.
+
+The adapter rating represents
+its labeled output capacity
+rather than measured system
+current consumption.
+
+---
 
 ## 10. Expected Benefits
 
@@ -222,44 +397,321 @@ following potential benefits:
 
 ## 11. Supporting Evidence and Validation
 
-The identified problems are based on the general
-characteristics of traditional manual irrigation
-monitoring.
+### 11.1 Basis of the Identified Problems
 
-The project includes prototype development, sensor
-testing, calibration, wireless communication testing,
-and cloud database integration.
+The identified problems are based
+on the general characteristics
+of traditional manual irrigation
+monitoring and the original
+AgriMonitor project proposal.
 
-Actual testing procedures, measurements, and supporting
-evidence are maintained separately in the Testing and
-Evaluation section of the Documentation Repository.
+The identified concerns do not
+represent findings from formal
+farmer interviews, stakeholder
+surveys, or agricultural field
+observations.
 
-Claims regarding farmer satisfaction, water savings,
-economic benefits, and agricultural productivity
-require further stakeholder evaluation or field testing.
+The project addresses these
+potential concerns through the
+development of an IoT-based
+monitoring prototype.
+
+### 11.2 Functional Prototype Validation
+
+The developed AgriMonitor prototype
+underwent controlled hardware,
+software, sensor measurement,
+connectivity, and integration testing.
+
+| Evaluation | Recorded Result | Status |
+|---|---|---|
+| Water level monitoring | Functional ultrasonic measurements demonstrated | PASS |
+| Water flow monitoring | Functional pulse detection demonstrated | PASS |
+| Embedded data processing | Calculated monitoring values successfully generated | PASS |
+| Wireless data transmission | Successful Wi-Fi and Firebase communication | PASS |
+| Web-based monitoring | Water level and flow readings displayed | PASS |
+| Remote monitoring | Separate-network access demonstrated | PASS |
+| Low water level warning | Warning displayed at 23.75% water level | PASS |
+| No-flow detection | 0 L/min and NO FLOW status demonstrated | PASS |
+| Device connection monitoring | Disconnection and reconnection status demonstrated | PASS |
+| Network recovery | Monitoring resumed after reconnection | PASS |
+| Independent power operation | Prototype operated without laptop connection | PASS |
+| Complete alert behavior | Low water warning demonstrated; additional alert testing required | PARTIALLY VERIFIED |
+| Complete security verification | Normal authorized communication demonstrated | PARTIALLY VERIFIED |
+| Complete monitoring history behavior | Dedicated functional testing unavailable | NOT VERIFIED |
+| Long-duration system reliability | Formal continuous operation testing unavailable | NOT VERIFIED |
+
+The recorded observations demonstrate
+the primary technical capabilities
+of the AgriMonitor prototype.
+
+The listed evaluations summarize
+existing project testing records
+and do not represent additional
+independent experiments.
+
+### 11.3 Sensor Measurement Validation
+
+| Evaluation | Recorded Result |
+|---|---|
+| Ultrasonic Distance Comparison | Six reference measurement trials |
+| Mean Measurement Agreement - All Trials | 95.26% |
+| Mean Measurement Agreement - Within Calibrated Range | 97.40% across five trials |
+| Water Flow Sensor Calibration | Three one-liter calibration trials |
+| Average Pulses per Liter | 463 |
+| Independent Accumulated Volume Comparison | Five reference volume trials |
+| Total Reference Volume | 3.000 L |
+| Total Measured Volume | 2.724 L |
+| Mean Volume Measurement Agreement | 90.86% |
+| Volume Mean Absolute Percentage Error | 9.14% |
+| Aggregate Volume Error | 9.20% |
+
+The recorded measurement agreement
+values describe the results of
+controlled prototype testing.
+
+Independent water level percentage
+accuracy and independent flow rate
+accuracy were not established.
+
+These results do not represent
+certified sensor accuracy or
+overall system reliability.
+
+### 11.4 Problem and Technical Validation
+
+| Identified Concern | Demonstrated Technical Capability |
+|---|---|
+| Limited water level information | Digital water level monitoring |
+| Difficulty monitoring water flow | Electronic flow detection and numerical readings |
+| Limited remote access | Remote dashboard monitoring through separate networks |
+| Lack of automated warnings | Successful low water level warning |
+| Limited awareness of connectivity | Device disconnection and reconnection status |
+| Dependence on a connected computer | Independent USB-powered prototype operation |
+
+The demonstrated technical
+capabilities provide evidence
+that the proposed monitoring
+approach is technically feasible
+under controlled conditions.
+
+They do not establish that the
+identified agricultural problems
+have been completely resolved
+in actual farm environments.
+
+### 11.5 Agricultural and Stakeholder Validation
+
+The current documented testing
+records do not establish:
+
+- Actual farmer satisfaction.
+- Reduced manual monitoring time.
+- Reduced agricultural labor costs.
+- Verified water savings.
+- Improved crop productivity.
+- Actual economic benefits.
+- Long-term agricultural effectiveness.
+- Suitability for permanent farm deployment.
+
+Formal stakeholder evaluation
+results are not included in the
+current documented records.
+
+Further stakeholder evaluation
+and agricultural field testing
+are necessary to establish
+these potential benefits.
+
+### 11.6 Supporting Testing Documentation
+
+Detailed testing procedures,
+measurements, calculations,
+functional observations, and
+verification limitations are
+maintained in the Testing and
+Evaluation section of the
+Documentation Repository.
+
+The available records support
+the technical justification of
+AgriMonitor as a controlled
+academic IoT prototype.
+
+---
 
 ## 12. Scope of the Proposed Intervention
 
-AgriMonitor focuses on irrigation water level monitoring,
-water flow monitoring, accumulated water volume
-measurement, and web-based alerts.
+AgriMonitor focuses on irrigation
+water level monitoring, water
+flow monitoring, accumulated
+water volume measurement,
+wireless data transmission,
+and web-based alerts.
 
-The current prototype does not include automatic
-water pump control or automated irrigation scheduling.
+The current prototype:
 
-Users remain responsible for taking appropriate action
-based on the monitoring information and alerts.
+- Monitors one irrigation water
+  source.
+
+- Monitors one selected water
+  flow measurement point.
+
+- Provides numerical monitoring
+  information through a web-based
+  dashboard.
+
+- Provides threshold-based
+  monitoring warnings.
+
+- Supports remote monitoring
+  through compatible internet-enabled
+  devices.
+
+- Maintains the latest available
+  monitoring record in Firebase.
+
+- Operates independently of
+  the development computer
+  using a USB power adapter.
+
+The current intervention does
+not include:
+
+- Automatic water pump control.
+- Automatic irrigation valve control.
+- Automated irrigation scheduling.
+- Multiple irrigation location
+  management.
+- Permanent historical sensor
+  data storage.
+- Permanent offline measurement
+  buffering.
+- Automatic corrective actions.
+
+Users remain responsible for
+interpreting monitoring information,
+inspecting actual irrigation
+conditions, and performing
+necessary corrective actions.
+
+The current implementation is
+intended for controlled testing
+and academic demonstration.
+
+Actual agricultural deployment
+requires additional technical,
+environmental, security, and
+stakeholder evaluation.
+
+---
 
 ## 13. Conclusion
 
-The identified limitations of manual irrigation monitoring
-provide a justification for developing an IoT-based
+The identified limitations of
+traditional manual irrigation
+monitoring provide a justification
+for developing an IoT-based
 monitoring system.
 
-AgriMonitor integrates sensor technology, wireless
-communication, cloud services, and a web-based
-application to provide accessible irrigation information.
+AgriMonitor integrates sensor
+technology, embedded processing,
+wireless communication, cloud
+services, and a web-based
+application to provide accessible
+irrigation monitoring information.
 
-The project demonstrates the potential of IoT technology
-to support irrigation monitoring and water resource
-management for small-scale agricultural applications.
+The developed prototype demonstrates
+functional water level monitoring,
+water flow monitoring, wireless
+data transmission, remote dashboard
+access, and low water level
+warning generation.
+
+The recorded testing results
+support the technical feasibility
+of the proposed monitoring approach
+under controlled conditions.
+
+However, the current prototype
+has documented measurement,
+communication, security, and
+deployment limitations.
+
+Actual water savings, economic
+benefits, farmer satisfaction,
+and agricultural effectiveness
+require further evaluation.
+
+AgriMonitor demonstrates the
+potential of IoT technology
+to support small-scale agricultural
+water management while maintaining
+manual responsibility for
+irrigation operations.
+
+---
+
+## 14. Related Documentation
+
+### Project Documentation
+
+- [Project Overview](project-overview.md)
+- [Project Objectives](project-objectives.md)
+- [Scope and Limitations](scope-and-limitations.md)
+- [Existing System Analysis](existing-system-analysis.md)
+- [IoT Technical Justification](iot-technical-justification.md)
+- [Proposed Technological Enhancement](proposed-technological-enhancement.md)
+
+### System Architecture and Implementation
+
+- [System Architecture](../02-system-architecture/system-architecture.md)
+- [Data Flow Diagram](../02-system-architecture/data-flow-diagram.md)
+- [Hardware Specifications](../03-hardware-documentation/hardware-specifications.md)
+- [Sensor Calibration](../03-hardware-documentation/sensor-calibration.md)
+- [Firmware Implementation](../04-technical-implementation/firmware-implementation.md)
+- [Web Application Implementation](../04-technical-implementation/web-application-implementation.md)
+- [System Integration](../04-technical-implementation/system-integration.md)
+- [Security Implementation](../04-technical-implementation/security-implementation.md)
+
+### Testing and Evaluation
+
+- [System Testing Plan](../05-testing-and-evaluation/system-testing-plan.md)
+- [Hardware Testing Results](../05-testing-and-evaluation/hardware-testing-results.md)
+- [Sensor Accuracy Testing](../05-testing-and-evaluation/sensor-accuracy-testing.md)
+- [Software Testing Results](../05-testing-and-evaluation/software-testing-results.md)
+- [Integration Testing Results](../05-testing-and-evaluation/integration-testing-results.md)
+- [Connectivity and Reliability Testing](../05-testing-and-evaluation/connectivity-and-reliability-testing.md)
+
+### System Repository
+
+https://github.com/josielderosa-mabini/agrimonitor
+
+### Deployed Web Application
+
+https://josielderosa-mabini.github.io/agrimonitor/index.html
+
+---
+
+## 15. Reference
+
+This problem statement and
+justification are based on the
+original AgriMonitor project
+proposal for Academic Year
+2026-2027, approved project
+objectives, documented system
+implementation, sensor calibration
+records, and actual prototype
+testing results.
+
+The identified problems describe
+general concerns associated with
+traditional manual irrigation
+monitoring.
+
+Demonstrated technical capabilities
+are distinguished from expected
+agricultural benefits and outcomes
+requiring further stakeholder
+evaluation or field testing.
