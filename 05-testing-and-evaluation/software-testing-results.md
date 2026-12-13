@@ -338,15 +338,12 @@ water level percentage.
 
 ### Testing Status
 
-Status: PENDING COMPLETE VERIFICATION
+Status: NOT VERIFIED
 
-The water level display was
-functionally demonstrated.
-
-A separate recorded verification
-of progress indicator behavior
-across all percentage ranges
-was not available.
+The water level display was functionally
+demonstrated. However, separate verification
+of the progress indicator across different
+percentage ranges was not documented.
 
 ---
 
@@ -478,15 +475,14 @@ the current implementation.
 
 ### 13.4 Testing Status
 
-Status: PENDING COMPLETE VERIFICATION
+Status: NOT VERIFIED
 
-The recent monitoring chart is
-documented as an implemented feature.
+The monitoring history chart is documented
+as an implemented feature.
 
-However, complete test records
-for chart accuracy, refresh behavior,
-session persistence, and maximum
-history capacity were not available.
+Complete verification of chart accuracy,
+refresh behavior, session persistence,
+and history capacity was not documented.
 
 ---
 
@@ -670,22 +666,19 @@ initialization and database uploads.
 
 ### 17.3 Authentication Test Summary
 
-| Authentication Function | Recorded Status |
-|---|---|
-| ESP32 Firebase authentication | Functional pass |
-| Authenticated dashboard operation | Reported in implementation documentation |
-| Valid user login test | Separate test record required |
-| Invalid user login test | Pending verification |
-| User registration test | Pending verification |
-| Logout behavior | Pending verification |
-| Session persistence | Pending verification |
+| Authentication Function | Recorded Result | Status |
+|---|---|---|
+| ESP32 Firebase authentication | Successful authenticated communication | PASS |
+| Authenticated dashboard operation | Reported in implementation documentation | PARTIALLY VERIFIED |
+| Valid user login | Separate test record unavailable | NOT VERIFIED |
+| Invalid user login | Negative authentication testing not documented | NOT VERIFIED |
+| User registration | Separate test record unavailable | NOT VERIFIED |
+| Logout behavior | Separate test record unavailable | NOT VERIFIED |
+| Session persistence | Separate test record unavailable | NOT VERIFIED |
 
-Successful device authentication
-does not independently establish
-that every web application
-authentication function has
-been fully tested.
-
+Successful device authentication does not
+independently establish complete verification
+of web application authentication functions.
 ---
 
 ## 18. Database Access Control Testing
@@ -797,15 +790,13 @@ system-related functions.
 
 ### Testing Status
 
-Status: PENDING COMPLETE VERIFICATION
+Status: PARTIALLY VERIFIED
 
-The dashboard and monitoring
-functions were demonstrated.
+The dashboard and essential monitoring
+functions were successfully demonstrated.
 
-Separate navigation test records
-for every application section
-were not available.
-
+Complete navigation testing across all
+application sections was not documented.
 ---
 
 ## 21. Mobile and Desktop Interface Testing
@@ -843,16 +834,21 @@ screens.
 
 ### 21.4 Testing Status
 
-Basic mobile accessibility: PASS
+| Testing Function | Status |
+|---|---|
+| Basic mobile accessibility | PASS |
+| Basic desktop accessibility | PASS |
+| Mobile responsive layout | PARTIALLY VERIFIED |
+| Desktop responsive layout | PARTIALLY VERIFIED |
+| Mobile navigation controls | NOT VERIFIED |
+| Cross-browser compatibility | NOT VERIFIED |
 
-Comprehensive responsive layout
-and browser compatibility testing:
-PENDING
+The application was successfully accessed
+using computer and mobile devices.
 
-Successful mobile access does
-not establish complete responsive
-design compatibility across all
-screen sizes and browsers.
+Comprehensive responsive layout and
+cross-browser compatibility testing
+were not documented.
 
 ---
 
@@ -875,64 +871,62 @@ application files.
 
 ### Testing Status
 
-Status: PENDING
+Status: NOT VERIFIED
 
-Detailed testing records for
-profile and settings functions
-were not available.
+Profile and settings-related application
+files are included in the System Repository.
 
-The presence of source files
-does not independently establish
-that all related functions
-operate correctly.
+Detailed functional verification of these
+features was not documented.
 
+The presence of source files does not
+independently establish successful operation.
 ---
 
 ## 23. Software Testing Results Summary
 
-The following table corresponds
-to the web application test cases
-defined in the System Testing Plan.
-
 | Test ID | Test Function | Recorded Result | Status |
 |---|---|---|---|
-| WEB-01 | Website accessibility | Hosted application accessible | PASS |
-| WEB-02 | Dashboard navigation | Dashboard accessible; full navigation testing incomplete | PENDING |
-| WEB-03 | Water level display | 25.75% and 71.21% displayed | PASS |
+| WEB-01 | Website accessibility | Hosted application successfully accessed | PASS |
+| WEB-02 | Dashboard navigation | Dashboard accessible; complete navigation testing not documented | PARTIALLY VERIFIED |
+| WEB-03 | Water level display | Water levels of 25.75% and 71.21% displayed | PASS |
 | WEB-04 | Water flow display | Positive and zero-flow readings displayed | PASS |
-| WEB-05 | Progress indicator | Separate verification unavailable | PENDING |
-| WEB-06 | Monitoring history | Implemented; complete chart test record unavailable | PENDING |
-| WEB-07 | Alerts module | Low-water warning observed at 23.75% | PASS |
-| WEB-08 | System information | Separate verification unavailable | PENDING |
-| WEB-09 | Authentication | Detailed user authentication test record incomplete | PENDING |
-| WEB-10 | Invalid authentication | Negative login testing unavailable | PENDING |
-| WEB-11 | Profile interface | Detailed test record unavailable | PENDING |
-| WEB-12 | Settings interface | Detailed test record unavailable | PENDING |
-| WEB-13 | Mobile responsiveness | Mobile access demonstrated; full layout testing incomplete | PENDING |
-| WEB-14 | Desktop responsiveness | Desktop access demonstrated; full layout testing incomplete | PENDING |
-| WEB-15 | Mobile navigation | Separate navigation test record unavailable | PENDING |
+| WEB-05 | Progress indicator | Separate functional verification unavailable | NOT VERIFIED |
+| WEB-06 | Monitoring history | Implemented; complete chart verification unavailable | NOT VERIFIED |
+| WEB-07 | Alerts module | Low-water warning displayed at 23.75% | PASS |
+| WEB-08 | System information | Separate functional verification unavailable | NOT VERIFIED |
+| WEB-09 | Authentication | Authenticated dashboard operation reported; complete verification unavailable | PARTIALLY VERIFIED |
+| WEB-10 | Invalid authentication | Negative login testing not documented | NOT VERIFIED |
+| WEB-11 | Profile interface | Detailed functional testing not documented | NOT VERIFIED |
+| WEB-12 | Settings interface | Detailed functional testing not documented | NOT VERIFIED |
+| WEB-13 | Mobile responsiveness | Mobile access demonstrated; complete layout testing unavailable | PARTIALLY VERIFIED |
+| WEB-14 | Desktop responsiveness | Desktop access demonstrated; complete layout testing unavailable | PARTIALLY VERIFIED |
+| WEB-15 | Mobile navigation | Separate navigation testing not documented | NOT VERIFIED |
 
 ### 23.1 Web Application Test Status
 
 | Status | Number of Test Cases |
 |---|---:|
 | Total Listed Test Cases | 15 |
-| Recorded Functional Passes | 4 |
-| Recorded Failures | 0 |
-| Pending Complete Verification | 11 |
+| PASS | 4 |
+| PARTIALLY VERIFIED | 4 |
+| NOT VERIFIED | 7 |
+| Recorded FAIL | 0 |
 
-The PASS classifications are
-based on available functional
-testing observations.
+The recorded results demonstrate the
+essential monitoring functions of the
+AgriMonitor web application.
 
-Pending test cases may include
-implemented features that have
-not yet received complete
-documented verification.
+Additional verification remains necessary
+for supporting application features,
+authentication, and interface compatibility.
 
-The absence of recorded failures
-does not establish that the
-application is free from defects.
+Unverified test cases do not necessarily
+indicate system failure.
+
+The absence of recorded failures does
+not establish that the application
+is free from defects.
 
 ---
 
@@ -942,24 +936,30 @@ application is free from defects.
 |---|---|---|
 | Accumulated volume processing | Increasing total during water movement | PASS |
 | No-flow detection | Zero flow and stable accumulated volume | PASS |
-| Firebase data transmission | Successful uploads reported | PASS |
+| Firebase data transmission | Successful sensor data uploads | PASS |
 | Device connection status | Status changed after disconnection and reconnection | PASS |
 | Remote monitoring | Separate-network monitoring demonstrated | PASS |
-| Device authentication | Successful Firebase communication | PASS |
+| Device authentication | Successful authenticated Firebase communication | PASS |
 | Normal secure connection | NTP and TLS-enabled communication demonstrated | PASS |
-| Database negative permission testing | Complete test evidence unavailable | PENDING |
-| Formal latency testing | Not formally measured | PENDING |
-| Long-duration software reliability | Not formally measured | PENDING |
-| Automatic pump control | Outside implemented scope | NOT APPLICABLE |
+| Database access control | Configured rules reviewed and authorized device uploads demonstrated | PARTIALLY VERIFIED |
+| Database negative permission testing | Complete negative test evidence unavailable | NOT VERIFIED |
+| Formal latency testing | Not formally measured | NOT VERIFIED |
+| Long-duration software reliability | Not formally measured | NOT VERIFIED |
+| Automatic pump control | Outside implemented prototype scope | NOT APPLICABLE |
 
-These observations are presented
-separately from the 15 web
-application test cases.
+These observations demonstrate the functional
+operation of the essential IoT monitoring
+and communication components.
 
-Overlapping functional observations
-must not be counted repeatedly
-when calculating overall system
-testing results.
+Formal performance and security verification
+remain necessary for comprehensive assessment.
+
+These results are presented separately
+from the 15 web application test cases.
+
+Overlapping functional observations must
+not be counted repeatedly when calculating
+overall system testing results.
 
 ---
 
